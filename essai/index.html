@@ -2987,7 +2987,8 @@ function skInit(){const cvs=$('skcv');let down=null,turn=null;
    épaisseurs) ; compas comme le vrai, aimanté, et raccourci « Arc » ; trait droit contre le bord d'un instrument, et
    raccourci « Segment » ; un seul crayon et un surligneur ; gomme comme une vraie ; sélection, enregistrer / ouvrir ;
    règle, équerre-rapporteur (aussi équerre, par le coin de son angle droit), compas : pas d'équerre classique.
-   Monde : celui de la construction tourné de TL.rot (le dessin reste accroché à la figure ; vue = fitView, avec user).
+   Monde : la feuille (la construction affichée y est tournée de TL.rot et posée à FOFF, les autres à leur place : CONS ; le
+   dessin ne bouge pas quand on construit ailleurs ; vue = fitView, avec user).
    Stylet : dès qu'un stylet a servi, le doigt ne trace plus (il déplace la vue, tient et tourne les instruments) ;
    paume (grand contact, ou doigt sur la feuille pendant que le stylet trace) ignorée ; bout gomme du stylet = gomme ;
    bouton du stylet = déplacer la vue ; tous les points du stylet (getCoalescedEvents). Un geste par pointeur (FREE.gs) :
