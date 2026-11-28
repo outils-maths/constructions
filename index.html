@@ -2093,12 +2093,22 @@ function qMarks(c,S,sol,cf){const D=sol.D,Q=sol.Q,N=sol.N,k=cf.k,px=cf.px,t=D.ty
   // mesure écrite le long d'un segment [P Q] (diagonale, demi-diagonale ; sa demande du 28.11.2026 : « pour les mesures des
   // diagonales, marque-les tout le temps le long de la diagonale (dans le sens de la diagonale) ») : lisible de gauche à
   // droite, d'un côté ou de l'autre du trait, à la place qui touche le moins de traits et d'étiquettes
+  // codages (traits des côtés, ○ / × des demi-diagonales, angles droits) : cercles [x, y, r] qu'une mesure de diagonale ne
+  // touche pas (défaut vu le 28.11.2026 en préparant les liens de sa série 9ème : « 6 cm » sur les × d'un losange, « 5 cm »
+  // sur les traits d'un côté, dans le petit croquis) ; sinon, un peu plus loin du trait (2e rangée de places)
+  const marks=[];
   const along=(P,Q,tx,fs,segs)=>{const L=Math.hypot(Q[0]-P[0],Q[1]-P[1])||1;let u2=[(Q[0]-P[0])/L,(Q[1]-P[1])/L];if(u2[0]<-1e-6||(Math.abs(u2[0])<=1e-6&&u2[1]>0))u2=[-u2[0],-u2[1]];
-    const w=c.measureText(tx).width,nn=[-u2[1],u2[0]],hh=px*1.05,off=Math.max(3*k,cf.gap*0.6)+hh/2,bw=Math.abs(u2[0])*(w+2)+Math.abs(nn[0])*hh,bh=Math.abs(u2[1])*(w+2)+Math.abs(nn[1])*hh;let best=null;
-    out:for(const f of fs)for(const sg of [-1,1]){const cx=P[0]+(Q[0]-P[0])*f+nn[0]*off*sg,cy=P[1]+(Q[1]-P[1])*f+nn[1]*off*sg;
-      const loc=R=>[(R[0]-cx)*u2[0]+(R[1]-cy)*u2[1],(R[0]-cx)*nn[0]+(R[1]-cy)*nn[1]];
-      const sc=segs.filter(([X,Y])=>skSegRect(loc(X),loc(Y),0,0,w+2,hh)).length+(free(cx,cy,bw,bh)?0:1);if(!best||sc<best.sc)best={x:cx,y:cy,sc};if(!sc)break out;}
-    boxes.push([best.x,best.y,bw,bh]);c.save();c.translate(best.x,best.y);c.rotate(Math.atan2(u2[1],u2[0]));c.fillStyle=COL.navy;c.textAlign='center';c.textBaseline='middle';c.fillText(tx,0,0);c.restore();};
+    const nn=[-u2[1],u2[0]],font0=c.font;let best=null;
+    // places préférées d'abord, puis toutes les places de 0,15 à 0,85 ; police un peu plus petite seulement si rien n'est libre
+    const fall=fs.concat([0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.55,0.6,0.65,0.7,0.75,0.8,0.85].filter(f=>!fs.includes(f)));
+    out:for(const fz of [1,0.85,0.75]){const p2=px*fz;c.font=p2+'px '+FONT;const w=c.measureText(tx).width,hh=p2*1.05,off0=Math.max(3*k,cf.gap*0.6)+hh/2,
+      bw=Math.abs(u2[0])*(w+2)+Math.abs(nn[0])*hh,bh=Math.abs(u2[1])*(w+2)+Math.abs(nn[1])*hh;
+      for(const off of [off0,off0+cf.tick*0.6+1.5*k])for(const f of (fz===1&&off===off0?fs:fall))for(const sg of [-1,1]){const cx=P[0]+(Q[0]-P[0])*f+nn[0]*off*sg,cy=P[1]+(Q[1]-P[1])*f+nn[1]*off*sg;
+        const loc=R=>[(R[0]-cx)*u2[0]+(R[1]-cy)*u2[1],(R[0]-cx)*nn[0]+(R[1]-cy)*nn[1]];
+        const sc=segs.filter(([X,Y])=>skSegRect(loc(X),loc(Y),0,0,w+2,hh)).length+(free(cx,cy,bw,bh)?0:1)
+          +marks.filter(([x,y,r])=>{const l=loc([x,y]);return Math.abs(l[0])<(w+2)/2+r&&Math.abs(l[1])<hh/2+r;}).length;
+        if(!best||sc<best.sc)best={x:cx,y:cy,sc,bw,bh,font:c.font};if(!sc)break out;}}
+    c.font=font0;boxes.push([best.x,best.y,best.bw,best.bh]);c.save();c.font=best.font;c.translate(best.x,best.y);c.rotate(Math.atan2(u2[1],u2[0]));c.fillStyle=COL.navy;c.textAlign='center';c.textBaseline='middle';c.fillText(tx,0,0);c.restore();};
   c.strokeStyle=COL.navy;
   // au fur et à mesure (figure de la construction) : chaque élément avec sa transparence (0 : pas encore tracé ; sa place
   // compte quand même, pour que rien ne bouge ensuite)
@@ -2112,7 +2122,24 @@ function qMarks(c,S,sol,cf){const D=sol.D,Q=sol.Q,N=sol.N,k=cf.k,px=cf.px,t=D.ty
       if(!pos){const off=cf.gap+Math.abs(n[0])*w/2+Math.abs(n[1])*px*0.6;pos=[m[0]+n[0]*off,m[1]+n[1]*off];}lab(tx,pos[0],pos[1]);}}
   if(t==='rectangle'||t==='carre')for(let i=0;i<4;i++){ga('ang',i,(i+3)%4,(i+1)%4);angMark(c,S[i],S[(i+3)%4],S[(i+1)%4],null,COL.navy,cf.R,px,true,k,cf.q);}
   const sh=cf.diag,O=S[4];
+  for(let i=0;i<4;i++)if(tk[i]){const A=S[i],B=S[(i+1)%4];marks.push([(A[0]+B[0])/2,(A[1]+B[1])/2,cf.tick*(1+0.375*(tk[i]-1))]);}
+  const qq=cf.q||cf.R*0.5,rmk=(V,A,B)=>{const a=Math.hypot(A[0]-V[0],A[1]-V[1])||1,b=Math.hypot(B[0]-V[0],B[1]-V[1])||1;
+    marks.push([V[0]+((A[0]-V[0])/a+(B[0]-V[0])/b)*qq/2,V[1]+((A[1]-V[1])/a+(B[1]-V[1])/b)*qq/2,qq*0.75]);};
+  if(t==='rectangle'||t==='carre')for(let i=0;i<4;i++)rmk(S[i],S[(i+3)%4],S[(i+1)%4]);
+  if(O&&sh[0]&&sh[1]){if(t==='losange'||t==='carre'||RHO.includes(t))rmk(O,S[0],S[1]);
+    if(cf.usedO&&Q)for(const mp of Q.mids)for(const v of mp)marks.push([(S[v][0]+O[0])/2,(S[v][1]+O[1])/2,cf.tick*0.6+0.5*k]);}
   const outs=new Set(cf.calcOuts||[]);if(cf.calcOK)for(const cc of sol.calcUsed)for(const o of cc.out)outs.add(o);
+  // angles : données (bleu nuit) et angles calculés dont la construction se sert (orange) ; dessinés plus bas, mais leurs arcs
+  // et leurs mesures comptent déjà pour placer les mesures des diagonales
+  const ak=Q?Q.ak:makeAk(true);const keys=[];
+  if(Q)for(const x of Q.dk)if(x.k[0]==='A')keys.push([x.k,x.v,COL.navy]);
+  if(Q)for(const o of outs)if(o[0]==='A'&&!keys.some(z=>Q.kb.same(z[0],o))){const v=Q.kb.get(o);if(v)keys.push([o,v.v,COL.orange]);}
+  const angOK=(vt,p,q)=>!(!S[vt]||!S[p]||!S[q]||(vt===4&&!(sh[0]&&sh[1]))||((p===(vt+2)%4||q===(vt+2)%4)&&vt<4&&!sh[vt%2]));
+  for(const [key,v] of keys){const vt=+key[1],p=+key[3],q=+key[4];if(!angOK(vt,p,q)||Math.abs(v-90)<1e-9)continue;
+    const Vt=S[vt],R=vt===4?cf.R*0.8:cf.R,a1=Math.atan2(S[p][1]-Vt[1],S[p][0]-Vt[0]);let d=Math.atan2(S[q][1]-Vt[1],S[q][0]-Vt[0])-a1;
+    while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;for(let j=0;j<=4;j++){const a=a1+d*j/4;marks.push([Vt[0]+Math.cos(a)*R,Vt[1]+Math.sin(a)*R,1.5*k]);}
+    const tx=degT(v),w=c.measureText(tx).width,am=a1+d/2,rr=R+6*k+Math.abs(Math.cos(am))*w/2+Math.abs(Math.sin(am))*px*0.5;
+    marks.push([Vt[0]+Math.cos(am)*rr,Vt[1]+Math.sin(am)*rr,Math.max(w/2,px*0.5)]);}
   for(let d=0;d<2;d++){if(!sh[d])continue;const A=S[d],B=S[d+2];ga('seg',d,d+2);
     if(D.d[d]!=null){const tx=fr(D.d[d])+NB+'cm',segs=[0,1,2,3].map(i=>[S[i],S[(i+1)%4]]).concat(sh[1-d]?[[S[1-d],S[3-d]]]:[]);
       along(A,B,tx,sh[1-d]?[0.72,0.28,0.62,0.38,0.8,0.2]:[0.5,0.4,0.6,0.32,0.68],segs);}
@@ -2124,11 +2151,7 @@ function qMarks(c,S,sol,cf){const D=sol.D,Q=sol.Q,N=sol.N,k=cf.k,px=cf.px,t=D.ty
   if(O&&sh[0]&&sh[1]&&(t==='losange'||t==='carre'||RHO.includes(t)))ga('ang',4,0,1);
   if(O&&sh[0]&&sh[1]&&(t==='losange'||t==='carre'||RHO.includes(t)))angMark(c,O,S[0],S[1],null,COL.navy,cf.R,px,true,k,cf.q);
   // angles : données (bleu nuit) et angles calculés dont la construction se sert (orange)
-  const ak=Q?Q.ak:makeAk(true);const keys=[];
-  if(Q)for(const x of Q.dk)if(x.k[0]==='A')keys.push([x.k,x.v,COL.navy]);
-  if(Q)for(const o of outs)if(o[0]==='A'&&!keys.some(z=>Q.kb.same(z[0],o))){const v=Q.kb.get(o);if(v)keys.push([o,v.v,COL.orange]);}
-  for(const [key,v,col] of keys){const vt=+key[1],p=+key[3],q=+key[4];if(!S[vt]||!S[p]||!S[q])continue;if(vt===4&&!(sh[0]&&sh[1]))continue;
-    if((p===(vt+2)%4||q===(vt+2)%4)&&vt<4&&!sh[vt%2])continue;
+  for(const [key,v,col] of keys){const vt=+key[1],p=+key[3],q=+key[4];if(!angOK(vt,p,q))continue;
     ga('ang',vt,p,q);angMark(c,S[vt],S[p],S[q],Math.abs(v-90)<1e-9?null:degT(v),col,vt===4?cf.R*0.8:cf.R,px,Math.abs(v-90)<1e-9,k,cf.q);}
   // hauteur
   if(D.h!=null&&cf.hfoot){ga('end');const [Pp,H]=cf.hfoot;c.save();c.setLineDash([5*k,4*k]);c.strokeStyle=COL.navy;c.beginPath();c.moveTo(Pp[0],Pp[1]);c.lineTo(H[0],H[1]);c.stroke();c.restore();
