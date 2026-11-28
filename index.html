@@ -387,6 +387,7 @@ body.stu #bOpen,body.stu #bSave,body.stu #bPdf,body.stu #bPdfs,body.stu #bGuide,
   <canvas id="lkPrev" class="lkprev" aria-label="La construction du lien"></canvas>
   <label class="lkt">Titre (ce que les élèves voient en haut de la page)<input id="lkT" maxlength="90" autocomplete="off" spellcheck="true"></label>
   <label class="opt" id="lkOL"><input type="checkbox" id="lkO"> <span>Les élèves peuvent choisir la démarche <span class="lksub">(case «&nbsp;Choisir la démarche&nbsp;», décochée au départ)</span></span></label>
+  <label class="opt" id="lkPL"><input type="checkbox" id="lkP"> <span>Pause à chaque étape <span class="lksub">(case «&nbsp;Pause à chaque étape&nbsp;» cochée au départ&nbsp;; sinon, la construction ne s’arrête pas)</span></span></label>
   <div class="lkrow"><button type="button" id="lkQr" class="lkqr" title="Essayer comme un élève"></button>
     <div class="lkside"><div id="lkUrl" class="lkurl"></div>
       <div class="lkb"><button type="button" id="lkCopy" class="sec">Copier le lien</button><button type="button" id="lkImg" class="sec">Copier le code QR</button><button type="button" id="lkPng" class="sec">Enregistrer le code QR</button><button type="button" id="lkTry" class="sec">Essayer comme un élève</button></div>
@@ -1891,7 +1892,9 @@ function ordDecTxt(N,d){return d.k===0?'['+qSeg(N,d.a,d.b)+']':N[d.P]+' '+ordPhr
    l'identique (kwCompact : sans « cm », « ° », espaces, accents ni crochets quand la lecture n'en a pas besoin) ; t et k
    encodés par lnkEnc (espace → +, ; = , : gardés) ; t absent : le titre par défaut (figTitle) ; o : lettres des réglages
    allumés (c croquis à main levée, q quadrillage, m mesures et codages, t traits de construction gardés à la fin, o case
-   « Choisir la démarche » donnée aux élèves), absent = « cqmt ». Un lien ouvre TOUJOURS la dernière version en ligne (son choix
+   « Choisir la démarche » donnée aux élèves, p case « Pause à chaque étape » cochée au départ chez les élèves), absent =
+   « cqmt ». Sans p, pas de pause à chaque étape au départ (sa demande du 28.11.2026 : « il faut juste faire en sorte que par
+   défaut ça ne pause pas à chaque étape », aussi pour les liens déjà donnés ; avant, elle était toujours cochée). Un lien ouvre TOUJOURS la dernière version en ligne (son choix
    du 28.11.2026) : chaque nouvelle version doit relire tous les anciens liens comme avant (contrôle « LIENS » de
    constructions_tests.js) ; ne jamais changer le sens d'une lettre, d'un mot-clé, de figTitle ni de lnkDec. */
 const SITE='https://outils-maths.github.io/constructions/';
@@ -1934,7 +1937,7 @@ const S0={speed:1,pause:true,croquis:true,grid:true,codes:true,keep:true,choose:
    l'enseignant viennent du lien, rien n'est enregistré dans le navigateur de l'élève */
 const STU=(()=>{try{return linkParse(location.hash);}catch(e){return null;}})();
 let SET=Object.assign({},S0);
-if(STU){const o=STU.o;Object.assign(SET,{croquis:o.includes('c'),grid:o.includes('q'),codes:o.includes('m'),keep:o.includes('t')});}
+if(STU){const o=STU.o;Object.assign(SET,{croquis:o.includes('c'),grid:o.includes('q'),codes:o.includes('m'),keep:o.includes('t'),pause:o.includes('p')});}
 else try{Object.assign(SET,JSON.parse(localStorage.getItem(SETK)||'{}'));}catch(e){}
 function saveSet(){if(STU)return;try{localStorage.setItem(SETK,JSON.stringify(SET));}catch(e){}}
 
@@ -4227,18 +4230,18 @@ function pdfBarInit(){const b=$('fpdf');let drag=null;
    départ), le lien (linkURL : mots-clés courts, réglages d'affichage de l'enseignant) et son code QR (niveau M), à copier
    ou à enregistrer (PNG de 2,5 cm, comme « Questions pour des champions »). « Essayer comme un élève » ouvre la page élève
    avec cette page-ci (aussi sans internet). */
-const LK={t:{},o:false,url:'',frag:'',qr:null,title:'',site:null,ch:null};
+const LK={t:{},o:false,p:false,url:'',frag:'',qr:null,title:'',site:null,ch:null};   // p : pause à chaque étape au départ (lettre p)
 const lkKey=()=>BUILT?toText(Object.assign({},BUILT,{ord:null,ab:null,mir:null})):'';
 /* la construction affichée a-t-elle au moins une décision avec un vrai choix ? */
 function lkChoice(){if(!SOL||!SOL.H||!TL||TL.bad)return false;if(LK.ch&&LK.ch.id===TL.id)return LK.ch.v;let v=false;
   try{const n=ordDecs(SOL).length;for(let k=0;k<n&&!v;k++)if(chNeed(k))v=true;}catch(e){}LK.ch={id:TL.id,v};return v;}
-function lkOpts(){let o='';if(SET.croquis)o+='c';if(SET.grid)o+='q';if(SET.codes)o+='m';if(SET.keep)o+='t';if(LK.o&&lkChoice())o+='o';return o;}
+function lkOpts(){let o='';if(SET.croquis)o+='c';if(SET.grid)o+='q';if(SET.codes)o+='m';if(SET.keep)o+='t';if(LK.o&&lkChoice())o+='o';if(LK.p)o+='p';return o;}
 function lkShow(v){$('lkDlg').hidden=!v;if(!v)return;if(playing)pause();lkDraw();lkCheck();
   setTimeout(()=>{const t=$('lkT');if(!$('lkBody').hidden){t.focus();t.select();}},30);}
 function lkDraw(){const ok=!!(BUILT&&TL&&SOL);$('lkNone').hidden=ok;$('lkBody').hidden=!ok;if(!ok)return;lkPreview();
   const def=figTitle(BUILT),k=lkKey(),t=$('lkT');t.placeholder=def;if(document.activeElement!==t)t.value=LK.t[k]!=null?LK.t[k]:def;
   const ch=lkChoice();$('lkO').disabled=!ch;$('lkO').checked=ch&&LK.o;$('lkOL').classList.toggle('off',!ch);
-  $('lkOL').title=ch?'':'Cette construction n’a pas de choix de démarche.';
+  $('lkOL').title=ch?'':'Cette construction n’a pas de choix de démarche.';$('lkP').checked=LK.p;
   LK.title=t.value.trim()||def;LK.url=linkURL(BUILT,LK.title,lkOpts());LK.frag=LK.url.slice(LK.url.indexOf('#')+1);
   try{LK.qr=QR.make(LK.url,'M');$('lkQr').innerHTML=qrSVG(LK.qr);}catch(e){LK.qr=null;$('lkQr').innerHTML='';}
   $('lkUrl').textContent=LK.url;['lkImg','lkPng'].forEach(id=>$(id).disabled=!LK.qr);
@@ -4261,7 +4264,7 @@ function lkInit(){$('bLink').onclick=()=>lkShow(true);$('lkClose').onclick=()=>l
   $('lkDlg').addEventListener('click',e=>{if(e.target===$('lkDlg'))lkShow(false);});
   $('lkT').addEventListener('input',()=>{LK.t[lkKey()]=$('lkT').value;lkDraw();});
   $('lkT').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('lkT').blur();}});
-  $('lkO').onchange=()=>{LK.o=$('lkO').checked;lkDraw();};
+  $('lkO').onchange=()=>{LK.o=$('lkO').checked;lkDraw();};$('lkP').onchange=()=>{LK.p=$('lkP').checked;lkDraw();};
   $('lkQr').onclick=lkTry;$('lkTry').onclick=lkTry;
   $('lkCopy').onclick=()=>{const b=$('lkCopy');copyText(LK.url).then(ok=>flash(b,ok?'Lien copié':'Copie impossible'));};
   $('lkImg').onclick=()=>{const b=$('lkImg');if(!LK.qr)return;
