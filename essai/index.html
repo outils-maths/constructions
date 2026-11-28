@@ -245,7 +245,7 @@ body.stu .cqs{left:auto;right:.5rem}
   body.stu #speed{font-size:1rem;padding:.4rem .1rem}
 }
 /* page élève : les boutons gardent leur taille, la barre de progression prend ce qui reste ; trop étroite (moins de 4rem :
-   « Je choisis la démarche » donnée, petit téléphone) : elle passe sur une ligne au-dessus, avec la vitesse (stuFitCtrl) */
+   « Choisir la démarche » donnée, petit téléphone) : elle passe sur une ligne au-dessus, avec la vitesse (stuFitCtrl) */
 body.stu #ctrl>*{flex-shrink:0}body.stu #ctrl>#prog{flex:1 1 0}
 @media (max-width: 760px){body.stu #tgChoose .sm{white-space:normal;line-height:1.05;font-size:.8rem;max-width:5.6rem}}
 /* « Recentrer » (après un zoom) : posé sur le dessin, au-dessus de la barre, à droite ; il ne prend pas de place dans la barre */
@@ -303,7 +303,7 @@ body.stu.ctrl2 #ctrl>#speed{order:-2}body.stu.ctrl2 #ctrl::before{content:"";ord
       </details>
       <div class="note" id="qnote"></div>
       </div>
-      <label>Mots-clés (ou écris directement ici)<textarea id="kw" rows="2" spellcheck="false"></textarea></label>
+      <label hidden>Mots-clés<textarea id="kw" rows="2" spellcheck="false"></textarea></label><!-- encadré caché (sa demande du 28.11.2026 : « ne sert à rien pour l'enseignant ») ; la ligne reste la source de l'adresse et des liens -->
       <div class="btns"><button id="go" class="primary">Construire</button><button id="clr" class="sec">Effacer</button></div>
       <label>Exemples<select id="ex"></select></label>
     </div>
@@ -329,7 +329,7 @@ body.stu.ctrl2 #ctrl>#speed{order:-2}body.stu.ctrl2 #ctrl::before{content:"";ord
       <button class="cb" id="bEnd" title="Figure finie (Fin)"><svg viewBox="0 0 24 24"><path d="M16.5 4H19v16h-2.5zM4 4.5v15L15 12z" fill="currentColor"/></svg></button>
       <button class="cb" id="bLoop" title="En boucle : à la fin, la construction recommence au début (L)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 12V9.5A3.5 3.5 0 0 1 7.5 6H18M20 12v2.5a3.5 3.5 0 0 1-3.5 3.5H6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 2.5 18.5 6 15 9.5M9 14.5 5.5 18 9 21.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
       <label class="tg" id="tgPause" title="S’arrêter à la fin de chaque étape (P)"><input type="checkbox" id="oPause"><span class="lg">Pause à chaque étape</span><span class="sm">Pauses</span></label>
-      <label class="tg" id="tgChoose" title="La construction s’arrête là où l’on peut choisir l’ordre : on clique alors sur le croquis (O)"><input type="checkbox" id="oChoose"><span class="lg">Choisir l’ordre</span><span class="sm">Ordre</span></label>
+      <label class="tg" id="tgChoose" title="La construction s’arrête là où l’on peut choisir la démarche (ordre et façon de placer les points) : on clique alors sur le croquis (O)"><input type="checkbox" id="oChoose"><span class="lg">Choisir la démarche</span><span class="sm">Démarche</span></label>
       <div id="prog"><div id="fill"></div></div>
       <select id="speed" title="Vitesse"><option value="0.6">Lent</option><option value="1">Normal</option><option value="1.6">Rapide</option></select>
       <button class="cb" id="bRe" title="Recentrer la figure (R)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2"/></svg></button>
@@ -344,7 +344,7 @@ body.stu.ctrl2 #ctrl>#speed{order:-2}body.stu.ctrl2 #ctrl::before{content:"";ord
   <div id="lkNone" class="note" hidden>Construis d’abord une figure : le lien montre la construction affichée.</div>
   <div id="lkBody">
   <label class="lkt">Titre (ce que les élèves voient en haut de la page)<input id="lkT" maxlength="90" autocomplete="off" spellcheck="true"></label>
-  <label class="opt" id="lkOL"><input type="checkbox" id="lkO"> <span>Les élèves peuvent choisir l’ordre de construction <span class="lksub">(case «&nbsp;Je choisis la démarche&nbsp;», décochée au départ)</span></span></label>
+  <label class="opt" id="lkOL"><input type="checkbox" id="lkO"> <span>Les élèves peuvent choisir la démarche <span class="lksub">(case «&nbsp;Choisir la démarche&nbsp;», décochée au départ)</span></span></label>
   <div class="lkrow"><button type="button" id="lkQr" class="lkqr" title="Essayer comme un élève"></button>
     <div class="lkside"><div id="lkUrl" class="lkurl"></div>
       <div class="lkb"><button type="button" id="lkCopy" class="sec">Copier le lien</button><button type="button" id="lkImg" class="sec">Copier le code QR</button><button type="button" id="lkPng" class="sec">Enregistrer le code QR</button><button type="button" id="lkTry" class="sec">Essayer comme un élève</button></div>
@@ -360,9 +360,9 @@ body.stu.ctrl2 #ctrl>#speed{order:-2}body.stu.ctrl2 #ctrl::before{content:"";ord
   <label class="opt"><input type="checkbox" id="oGrid"> Quadrillage</label>
   <label class="opt"><input type="checkbox" id="oCodes"> Mesures et codages sur la figure finie</label>
   <label class="opt"><input type="checkbox" id="oKeep"> Garder les traits de construction à la fin</label>
-  <div class="keys">Clavier : <kbd>Espace</kbd> lecture / pause · <kbd>→</kbd> étape suivante · <kbd>P</kbd> pause à chaque étape · <kbd>O</kbd> choisir l’ordre · <kbd>L</kbd> en boucle · <kbd>←</kbd> revoir l’étape · <kbd>Début</kbd> <kbd>Fin</kbd> · <kbd>F</kbd> plein écran · <kbd>D</kbd> données · <kbd>R</kbd> recentrer · <kbd>C</kbd> croquis de la nouvelle figure · tracé : <kbd>Ctrl</kbd>+<kbd>Z</kbd> annuler, <kbd>Ctrl</kbd>+<kbd>Y</kbd> refaire, <kbd>Suppr</kbd> supprimer la sélection, <kbd>Ctrl</kbd>+<kbd>D</kbd> la dupliquer, <kbd>Échap</kbd> fermer, recommencer le segment. Souris : glisser pour déplacer (avec « Déplacer », ou le bouton droit), molette pour zoomer.</div>
+  <div class="keys">Clavier : <kbd>Espace</kbd> lecture / pause · <kbd>→</kbd> étape suivante · <kbd>P</kbd> pause à chaque étape · <kbd>O</kbd> choisir la démarche · <kbd>L</kbd> en boucle · <kbd>←</kbd> revoir l’étape · <kbd>Début</kbd> <kbd>Fin</kbd> · <kbd>F</kbd> plein écran · <kbd>D</kbd> données · <kbd>R</kbd> recentrer · <kbd>C</kbd> croquis de la nouvelle figure · tracé : <kbd>Ctrl</kbd>+<kbd>Z</kbd> annuler, <kbd>Ctrl</kbd>+<kbd>Y</kbd> refaire, <kbd>Suppr</kbd> supprimer la sélection, <kbd>Ctrl</kbd>+<kbd>D</kbd> la dupliquer, <kbd>Échap</kbd> fermer, recommencer le segment. Souris : glisser pour déplacer (avec « Déplacer », ou le bouton droit), molette pour zoomer.</div>
   <div class="note">Lien direct vers une construction : l’adresse de la page change à chaque construction (partie après #). Pour les élèves : bouton «&nbsp;Lien élèves&nbsp;» (un lien et un code QR vers une page où l’on ne peut que regarder la construction).</div>
-  <div class="note">Ordre de construction : bouton «&nbsp;Ordre&nbsp;» du nouveau croquis (avant de construire), ou case «&nbsp;Choisir l’ordre&nbsp;» (pendant : la construction s’arrête là où l’on a le choix). L’ordre choisi s’écrit dans les mots-clés, par exemple «&nbsp;ordre&nbsp;: [AD], B, C avec deux parallèles&nbsp;».</div>
+  <div class="note">Ordre de construction : bouton «&nbsp;Ordre&nbsp;» du nouveau croquis (avant de construire), ou case «&nbsp;Choisir la démarche&nbsp;» (pendant : la construction s’arrête là où l’on a le choix). L’ordre choisi s’écrit dans les mots-clés, par exemple «&nbsp;ordre&nbsp;: [AD], B, C avec deux parallèles&nbsp;».</div>
   <div style="text-align:right;margin-top:.8rem"><button class="primary" id="setClose" style="flex:none">Fermer</button></div>
 </div></div>
 <script>
@@ -1808,7 +1808,7 @@ function ordDecTxt(N,d){return d.k===0?'['+qSeg(N,d.a,d.b)+']':N[d.P]+' '+ordPhr
    l'identique (kwCompact : sans « cm », « ° », espaces, accents ni crochets quand la lecture n'en a pas besoin) ; t et k
    encodés par lnkEnc (espace → +, ; = , : gardés) ; t absent : le titre par défaut (figTitle) ; o : lettres des réglages
    allumés (c croquis à main levée, q quadrillage, m mesures et codages, t traits de construction gardés à la fin, o case
-   « Choisir l'ordre » donnée aux élèves), absent = « cqmt ». Un lien ouvre TOUJOURS la dernière version en ligne (son choix
+   « Choisir la démarche » donnée aux élèves), absent = « cqmt ». Un lien ouvre TOUJOURS la dernière version en ligne (son choix
    du 28.11.2026) : chaque nouvelle version doit relire tous les anciens liens comme avant (contrôle « LIENS » de
    constructions_tests.js) ; ne jamais changer le sens d'une lettre, d'un mot-clé, de figTitle ni de lnkDec. */
 const SITE='https://outils-maths.github.io/constructions/essai/';
@@ -1837,13 +1837,13 @@ function linkURL(D,t,o){const L={k:kwCompact(D),o};if(t&&t!==figTitle(D))L.t=t;r
 "use strict";
 /* ===================================================================== AFFICHAGE ET COMMANDES */
 const $=id=>document.getElementById(id);
-const COL={navy:'#1b2a41',blue:'#1f5fa8',orange:'#c25b00',green:'#2e7d32',red:'#c0392b',paper:'#fdfcf8',grid:'#e6ecf3',grid2:'#d4deea'};
+const COL={navy:'#1b2a41',blue:'#1f5fa8',orange:'#c25b00',green:'#2e7d32',red:'#c0392b',paper:'#fdfcf8',grid:'#eff2f5',grid2:'#e4eaf0'};   // quadrillage plus pâle (sa demande du 28.11.2026 : « un peu plus transparent » ; avant #e6ecf3 et #d4deea)
 const FONT='Arial, Helvetica, "Liberation Sans", sans-serif';
 const SETK='constructions-reglages-v1';
 const S0={speed:1,pause:true,croquis:true,grid:true,codes:true,keep:true,choose:false,loop:false};
 /* page élève (étape 4, 28.11.2026) : ouverte par un lien « #e&… » (linkParse) ; ses choix du QCM : le titre donné par
    l'enseignant, la lecture (bouton, barre, ◀ ▶, « Pause à chaque étape », vitesse), le texte de l'étape, la liste des étapes
-   dans un volet fermé au départ, le croquis en haut à droite (on peut le cacher), « Choisir l'ordre » seulement si
+   dans un volet fermé au départ, le croquis en haut à droite (on peut le cacher), « Choisir la démarche » seulement si
    l'enseignant le donne (décochée au départ), zoom aux doigts ; rien pour construire ni tracer ; les réglages de
    l'enseignant viennent du lien, rien n'est enregistré dans le navigateur de l'élève */
 const STU=(()=>{try{return linkParse(location.hash);}catch(e){return null;}})();
@@ -1873,30 +1873,39 @@ function richText(c,s,x,y,px,col){let X=x;c.fillStyle=col;c.textBaseline='middle
 /* ---------------------------------------------------------------- vue */
 /* V.rd : la construction tourne comme le croquis tourné (sa réponse du 27.11.2026 : « oui la construction tourne avec le
    croquis ») ; rotation en degrés autour de l'origine, le quadrillage reste droit */
-function W2S(V,p){if(V.rd)p=rot(p,V.rd);return [V.ox+p.x*V.S,V.oy-p.y*V.S];}
+function W2S(V,p){if(V.rd)p=rot(p,V.rd);if(V.fo)p=add(p,V.fo);return [V.ox+p.x*V.S,V.oy-p.y*V.S];}
+/* plusieurs constructions sur la même feuille (sa demande du 28.11.2026 : « quand on clique sur construire, ça doit construire
+   là où on se trouve sur le quadrillage, ça doit pas revenir à l'origine. comme ça on pourra bouger ailleurs pour faire une
+   autre construction. et avec un clic une construction on peut revenir sur cette construction ») : FOFF = place de la
+   construction affichée sur la feuille (cm entiers, après sa rotation) ; CONS = les autres constructions de la feuille,
+   dessinées finies ({D, off, TL, SOL}) ; un clic sur l'une d'elles la reprend (consPick) */
+let FOFF=PT(0,0),LASTV=null,BASEV=null,CONSH=-1,CONSV=0,DRA=1;const CONS=[];
 function croqBox(){if(!SET.croquis||!TL||!TL.sk)return null;const land=CW>CH*1.1;
   const w=land?clamp(CW*0.22,150,380*Math.max(1,KK/1.5)):clamp(CW*0.36,118,280);const nl=(TL.calcLines?TL.calcLines.length:0)+(TL.parNote?1:0);
   const lh=Math.max(14,w*0.07);const h=w*0.72+(nl?nl*lh*1.35+lh*0.5:0);return {x:STU?CW-w-10*KK:10*KK,y:10*KK,w,h,lh,land};}   // page élève : en haut à droite
 /* vue : la figure (traits, arcs, noms) centrée dans la place libre, à côté du cadre du croquis ; les instruments (tête
    du compas, règle) restent dans l'écran mais peuvent passer sous le cadre (sa remarque du 27.11.2026 : « le dessin est
    très à droite de l'écran ») */
-function figPts(){if(TL.fbp)return TL.fbp;const r=[];for(const e of TL.els){if(e.type==='seg'){r.push(e.p,e.q);}else if(e.type==='arc'){for(let k=0;k<=8;k++)r.push(add(e.c,mul(dir(e.a0+(e.a1-e.a0)*k/8),e.r)));}
-    else if(e.type==='lab'||e.type==='tick'||e.type==='dot')r.push(e.p);}return TL.fbp=r.length?r:TL.bbp;}
+function figPts(){return figPtsOf(TL);}
+function figPtsOf(tl){if(tl.fbp)return tl.fbp;const r=[];for(const e of tl.els){if(e.type==='seg'){r.push(e.p,e.q);}else if(e.type==='arc'){for(let k=0;k<=8;k++)r.push(add(e.c,mul(dir(e.a0+(e.a1-e.a0)*k/8),e.r)));}
+    else if(e.type==='lab'||e.type==='tick'||e.type==='dot')r.push(e.p);}return tl.fbp=r.length?r:tl.bbp;}
+// place libre pour la figure (pixels) : à côté du cadre du croquis, et à droite du croquis de la nouvelle figure
+function freeArea(){let ax=0,ay=0,aw=CW,ah=CH;const b=croqBox();
+  if(b){if(b.land){if(STU)aw=b.x;else{ax=b.x+b.w;aw=CW-ax;}}else{ay=b.y+b.h;ah=CH-ay;}}
+  const sr=skRight();if(sr>ax){aw=CW-sr;ax=sr;}return [ax,ay,aw,ah];}
 function fitView(){
-  if(!TL)return {S:40,ox:CW/2,oy:CH/2};
-  const ext=ps=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let p of ps){if(TL.rot)p=rot(p,TL.rot);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}return [x0,y0,x1,y1];};
+  if(!TL){const b=BASEV||{S:40,ox:CW/2,oy:CH/2};return {S:b.S*user.z,ox:(b.ox-CW/2)*user.z+CW/2+user.dx,oy:(b.oy-CH/2)*user.z+CH/2+user.dy};}   // sans construction : la feuille ne bouge pas
+  const ext=ps=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let p of ps){if(TL.rot)p=rot(p,TL.rot);p=add(p,FOFF);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}return [x0,y0,x1,y1];};
   let [x0,y0,x1,y1]=ext(TL.bbp);
   x0-=0.7;x1+=0.7;y0-=0.6;y1+=0.6;const minW=11,minH=7.5;if(x1-x0<minW){const c=(x0+x1)/2;x0=c-minW/2;x1=c+minW/2;}if(y1-y0<minH){const c=(y0+y1)/2;y0=c-minH/2;y1=c+minH/2;}
   let [fx0,fy0,fx1,fy1]=ext(figPts());fx0-=0.8;fx1+=0.8;fy0-=0.7;fy1+=0.7;
-  let ax=0,ay=0,aw=CW,ah=CH;const b=croqBox();const m=22*KK;
-  if(b){if(b.land){if(STU)aw=b.x;else{ax=b.x+b.w;aw=CW-ax;}}else{ay=b.y+b.h;ah=CH-ay;}}
-  const sr=skRight();if(sr>ax){aw=CW-sr;ax=sr;}   // croquis de la nouvelle figure : la construction se place à sa droite
+  const [ax,ay,aw,ah]=freeArea(),m=22*KK,sr=skRight();
   const L0=sr>0?sr:0;   // sous le croquis de la nouvelle figure (HTML), les instruments ne passent pas
   const S=Math.min((CW-L0-2*m)/(x1-x0),(CH-2*m)/(y1-y0),(aw-2*m)/(fx1-fx0||1),(ah-2*m)/(fy1-fy0||1),(aw-2*m)/(x1-x0)*1.6,(ah-2*m)/(y1-y0)*1.6);
   const cl=(o,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(Math.max(o,lo),hi);
   const ox=cl(ax+aw/2-(fx0+fx1)/2*S,Math.max(L0+m-x0*S,ax+m-fx0*S),Math.min(CW-m-x1*S,ax+aw-m-fx1*S));
   const oy=cl(ay+ah/2+(fy0+fy1)/2*S,Math.max(m+y1*S,ay+m+fy1*S),Math.min(CH-m+y0*S,ay+ah-m+fy0*S));
-  return {S:S*user.z,ox:(ox-CW/2)*user.z+CW/2+user.dx,oy:(oy-CH/2)*user.z+CH/2+user.dy,rd:TL.rot||0};}
+  return LASTV={S:S*user.z,ox:(ox-CW/2)*user.z+CW/2+user.dx,oy:(oy-CH/2)*user.z+CH/2+user.dy,rd:TL.rot||0,fo:FOFF};}
 
 /* ---------------------------------------------------------------- dessin des éléments */
 function prog(e,t){if(t<e.t0)return 0;return EASE[e.e||'io'](clamp((t-e.t0)/(e.t1-e.t0),0,1));}
@@ -1919,10 +1928,10 @@ function drawEls(c,V,t,lay){
       else if(e.type==='tick'){if(isConstr(e.st)&&!SET.keep&&t>=endT)continue;stStyle(c,e.st,V);const n=rot(e.u,90),h=Math.max(0.16,9*KK/V.S)*p;lineS(c,V,add(e.p,mul(n,-h)),add(e.p,mul(n,h)));}
       else if(e.type==='dot'){if(!SET.keep&&t>=endT)continue;const P=W2S(V,e.p);c.fillStyle=COL.orange;c.beginPath();c.arc(P[0],P[1],Math.max(2.5,3.4*KK)*p,0,7);c.fill();}
     } else if(lay==='labs'){
-      if(e.type==='lab'){c.globalAlpha=p;const px=Math.max(15,25*KK),P=W2S(V,e.p),d=px*0.95,o=V.rd?rot(e.o,V.rd):e.o;
+      if(e.type==='lab'){c.globalAlpha=p*DRA;const px=Math.max(15,25*KK),P=W2S(V,e.p),d=px*0.95,o=V.rd?rot(e.o,V.rd):e.o;
         const x=P[0]+o.x*d,y=P[1]-o.y*d,w=richW(c,e.txt+(e.sub?'_'+e.sub:''),px);
-        c.save();c.font='bold '+px+'px '+FONT;richText(c,e.txt+(e.sub?'_'+e.sub:''),x-w/2,y,px,e.st==='sol2'?COL.green:COL.navy);c.restore();c.globalAlpha=1;}
-      else if(e.type==='codes'&&SET.codes)(SOL.kind==='quad'?drawCodesQ:drawCodes)(c,V,p);
+        c.save();c.font='bold '+px+'px '+FONT;richText(c,e.txt+(e.sub?'_'+e.sub:''),x-w/2,y,px,e.st==='sol2'?COL.green:COL.navy);c.restore();c.globalAlpha=DRA;}
+      else if(e.type==='codes'&&SET.codes)(SOL.kind==='quad'?drawCodesQ:drawCodes)(c,V,p*DRA);
     }}
   c.setLineDash([]);}
 /* codages et mesures de la figure finie (données) : triangle */
@@ -2123,7 +2132,7 @@ function drawPaper(c,V,x0,y0,w,h){c.fillStyle=COL.paper;c.fillRect(x0,y0,w,h);if
   const a=(x0-V.ox)/V.S,b=(x0+w-V.ox)/V.S,top=(V.oy-y0)/V.S,bot=(V.oy-y0-h)/V.S;const step=V.S>14?0.5:1;
   c.lineWidth=1;for(let x=Math.floor(a/step)*step;x<=b;x+=step){const X=Math.round(V.ox+x*V.S)+0.5;c.strokeStyle=Math.abs(x-Math.round(x))<1e-6?COL.grid2:COL.grid;c.beginPath();c.moveTo(X,y0);c.lineTo(X,y0+h);c.stroke();}
   for(let y=Math.floor(bot/step)*step;y<=top;y+=step){const Y=Math.round(V.oy-y*V.S)+0.5;c.strokeStyle=Math.abs(y-Math.round(y))<1e-6?COL.grid2:COL.grid;c.beginPath();c.moveTo(x0,Y);c.lineTo(x0+w,Y);c.stroke();}}
-function drawScene(c,V,t,x0,y0,w,h){drawPaper(c,V,x0,y0,w,h);const fr=c===ctx&&typeof frLayer==='function';if(!TL||(fr&&FREE.blank)){if(fr)frLayer(c,'strokes');return;}drawEls(c,V,t,'lines');if(fr)frLayer(c,'strokes');drawInstruments(c,V,t);drawEls(c,V,t,'labs');}
+function drawScene(c,V,t,x0,y0,w,h){drawPaper(c,V,x0,y0,w,h);const fr=c===ctx&&typeof frLayer==='function';if(!FREE.blank)consDraw(c,V);if(!TL||(fr&&FREE.blank)){if(fr)frLayer(c,'strokes');return;}drawEls(c,V,t,'lines');if(fr)frLayer(c,'strokes');drawInstruments(c,V,t);drawEls(c,V,t,'labs');}
 /* croquis à main levée (dans un cadre) */
 function rnd(seed){let x=seed|0||1;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return ((x>>>0)%10000)/10000;};}
 function handLine(c,A,B,R,q){const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;const ov=(R()*0.05+0.02)*l,w=(R()-0.5)*0.05*l;
@@ -2132,9 +2141,9 @@ function handLine(c,A,B,R,q){const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)
 function drawCroquis(t){const b=croqBox();if(!b)return;const e=TL.els.find(q=>q.type==='croquis');if(!e||t<e.t0)return;const p=prog(e,t);
   const c=ctx,k=KK;c.save();c.globalAlpha=Math.min(1,p*4);
   c.fillStyle='rgba(255,255,255,0.96)';c.strokeStyle='#c3ccd8';c.lineWidth=1.2;rr(c,b.x,b.y,b.w,b.h,8*k);c.fill();c.stroke();
-  const tp=Math.max(11,b.w*0.055);c.font='bold '+tp+'px '+FONT;c.fillStyle='#6a7686';c.textAlign='left';c.textBaseline='top';c.fillText('Croquis',b.x+8*k+(STU?Math.round(Math.max(22,tp*0.82*1.55))+tp*0.45:0),b.y+6*k);   // page élève : l'œil à gauche du titre
+  const tp=Math.max(11,b.w*0.055);c.font='bold '+tp+'px '+FONT;c.fillStyle='#6a7686';c.textAlign='left';c.textBaseline='top';const eyeW=Math.round(Math.max(22,tp*0.82*1.55))+tp*0.45;c.fillText('Croquis',b.x+8*k+eyeW,b.y+6*k);   // l'œil (cacher le croquis) à gauche du titre
   // bouton « Modifier », juste à droite du titre (sa demande du 27.11.2026) : ouvre le croquis de la figure avec ses données
-  {const tw=c.measureText('Croquis').width,fs=tp*0.82;c.font=fs+'px '+FONT;const lb='✎ Modifier',bw=c.measureText(lb).width+fs*1.1,bh=fs*1.55,bx=b.x+8*k+tw+tp*0.6,by=b.y+6*k+tp*0.5-bh/2;
+  {const tw=c.measureText('Croquis').width,fs=tp*0.82;c.font=fs+'px '+FONT;const lb='✎ Modifier',bw=c.measureText(lb).width+fs*1.1,bh=fs*1.55,bx=b.x+8*k+eyeW+tw+tp*0.6,by=b.y+6*k+tp*0.5-bh/2;
     if(!SK.open&&!STU){c.fillStyle=TL.editHover?'#e3ecf7':'#f3f6fa';c.strokeStyle='#b8c4d3';c.lineWidth=1;rr(c,bx,by,bw,bh,bh*0.3);c.fill();c.stroke();
       c.fillStyle='#2b5b8c';c.textBaseline='middle';c.fillText(lb,bx+fs*0.55,by+bh/2);c.textBaseline='top';TL.editBtn={x:bx,y:by,w:bw,h:bh};}else TL.editBtn=null;}
   const cals=TL.els.filter(q=>q.type==='calc'),done=new Set();for(const e of cals)if(prog(e,t)>=1)for(const o of e.outs)done.add(o);
@@ -2147,8 +2156,8 @@ function drawCroquis(t){const b=croqBox();if(!b)return;const e=TL.els.find(q=>q.
 /* le bouton œil (cacher le croquis) est dans le coin en haut à droite du cadre (pgCroqUI) : un nom de sommet ne passe pas
    dessous (28.11.2026, essai sur son téléphone : « C » caché) ; renvoie de combien descendre le dessin (au plus 30 %) */
 function croqEyeHit(S,cen,fp,b,tp,ah){const k=KK,bh=Math.round(Math.max(22,tp*0.82*1.55)),y1=b.y+6*k+tp*0.5+bh/2+3;let d=0;
-  // l'œil : en haut à droite du cadre ; page élève : en haut à gauche, avant le titre (pgCroqUI)
-  const x0=STU?b.x:b.x+b.w-8*k-bh-3,x1=STU?b.x+8*k+bh+3:b.x+b.w;
+  // l'œil : en haut à gauche du cadre, avant le titre (pgCroqUI ; sa demande du 28.11.2026)
+  const x0=b.x,x1=b.x+8*k+bh+3;
   for(const P of S){const o=[P[0]-cen[0],P[1]-cen[1]],l=Math.hypot(o[0],o[1])||1,x=P[0]+o[0]/l*fp*0.95,y=P[1]+o[1]/l*fp*0.95;
     if(x+fp*0.45>x0&&x-fp*0.45<x1&&y-fp*0.6<y1)d=Math.max(d,y1-(y-fp*0.6));}
   return d;}
@@ -2222,7 +2231,7 @@ function render(){frFitBar();
   if(TL){for(const f of TL.fx){if(T<f.t0||T>f.t1)continue;
       if(f.type==='pulse'){const u=(T-f.t0)/(f.t1-f.t0),[x,y]=W2S(V,f.p);ctx.strokeStyle='rgba(194,91,0,'+(1-u)+')';ctx.lineWidth=3*KK;ctx.beginPath();ctx.arc(x,y,(8+30*u)*KK,0,7);ctx.stroke();}}
     TL.editBtn=null;if(!FREE.blank)drawCroquis(T);}
-  else if(MSG){const sr=skRight();ctx.fillStyle='#6a7686';ctx.font=Math.max(15,22*KK)+'px '+FONT;ctx.textAlign='center';ctx.fillText('Pas de construction : voir le message.',(CW+sr)/2,CH/2);}
+  else if(MSG&&(!CONS.length||FREE.blank)){const sr=skRight();ctx.fillStyle='#6a7686';ctx.font=Math.max(15,22*KK)+'px '+FONT;ctx.textAlign='center';ctx.fillText('Pas de construction : voir le message.',(CW+sr)/2,CH/2);}
   frLayer(ctx,'top');pgCroqUI();}
 
 /* ---------------------------------------------------------------- lecteur */
@@ -2345,7 +2354,7 @@ function construct(D,auto){
   // rotation du croquis : celle des mots-clés (« [AB] incliné de 30° »), sinon celle du nouveau croquis (SK.ab) ; gardée dans
   // BUILT, donc dans le lien (partie après #) et dans le lien élèves
   {const ab=D.ab!=null?D.ab:SK.ab;D=Object.assign({},D);if(ab!=null)D.ab=ab;else delete D.ab;}
-  MSG=null;const sol=solveAll(D);user={z:1,dx:0,dy:0};
+  MSG=null;const sol=solveAll(D);if(sol.err){const v=fitView();BASEV={S:v.S,ox:v.ox,oy:v.oy};}user={z:1,dx:0,dy:0};
   if(sol.err){TL=null;SOL=null;playing=false;MSG=sol.err;$('msg').innerHTML='<div class="err">'+rich(sol.err)+'</div>';ui();render();return false;}
   SOL=sol;BUILT=D;TL=buildFig(sol,{codes:SET.codes,jit:!!SET.choose});TL.id=++TLID;TL.ab=D.ab!=null?D.ab:null;
   TL.decStep={};TL.steps.forEach((s,i)=>{if(s.dec!=null&&TL.decStep[s.dec]==null)TL.decStep[s.dec]=i;});CHO.pend=null;CHO.ans=-1;CHO.need={};CHO.hover=null;oPopHide();
@@ -2361,6 +2370,59 @@ function construct(D,auto){
   if(!STU)try{history.replaceState(null,'','#'+encodeURIComponent(tx));}catch(e){}   // page élève : son lien reste dans l'adresse
   if($('lkDlg')&&!$('lkDlg').hidden)lkDraw();
   if(auto)play();return true;}
+
+/* ---------------------------------------------------------------- plusieurs constructions sur la feuille */
+// boîte de la figure (traits, arcs, noms) sur la feuille : x0, y0, x1, y1 en cm
+function consBox(tl,off){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let p of figPtsOf(tl)){if(tl.rot)p=rot(p,tl.rot);p=add(p,off);
+    x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}return [x0,y0,x1,y1];}
+const boxX=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+// une construction de la feuille qu'on n'affiche pas : dessinée finie, sans croquis (D : données, off : sa place)
+function consMake(D,off){let sol;try{sol=solveAll(D);}catch(e){return null;}if(!sol||sol.err)return null;
+  const tl=buildFig(sol,{codes:SET.codes,jit:false});tl.ab=D.ab!=null?D.ab:null;tl.bad=tl.steps.some(q=>q.bad);
+  const P=tl.sk&&tl.sk.P;tl.rot=tl.ab!=null&&P&&P[0]&&P[1]?tl.ab-angOf(sub(P[1],P[0])):0;
+  return {D,off:PT(off.x,off.y),TL:tl,SOL:sol,box:consBox(tl,off)};}
+// dessinées en clair (plus foncées sous la souris) : on voit laquelle est la construction affichée
+function consDraw(c,V){if(!CONS.length)return;const s0=[TL,SOL];
+  for(let i=0;i<CONS.length;i++){const o=CONS[i],V2=Object.assign({},V,{rd:o.TL.rot||0,fo:o.off}),a=i===CONSH?0.85:0.42;
+    TL=o.TL;SOL=o.SOL;DRA=a;c.save();c.globalAlpha=a;
+    try{drawEls(c,V2,o.TL.end,'lines');drawEls(c,V2,o.TL.end,'labs');}finally{c.restore();TL=s0[0];SOL=s0[1];DRA=1;}}}
+// la vue sans le croquis de la nouvelle figure (il se ferme quand on construit) : celle où on s'est placé
+function viewNoSk(){const o=SK.open;SK.open=false;try{return fitView();}finally{SK.open=o;}}
+// la vue donnée (échelle, position du quadrillage) avec la construction affichée
+function setMapping(M){user={z:1,dx:0,dy:0};const v=fitView(),z=M.S/v.S;user={z,dx:M.ox-((v.ox-CW/2)*z+CW/2),dy:M.oy-((v.oy-CH/2)*z+CH/2)};}
+// « Construire » : la nouvelle construction se place au milieu de ce qu'on voit, au cm près, sans que le quadrillage bouge
+// (si elle est trop grande pour l'écran, la vue s'éloigne). Construite sur une autre (son milieu dans la boîte de
+// l'autre, par exemple sans avoir bougé) : elle la remplace ; si elle en touche seulement une, elle se décale de
+// quelques cm, sans sortir de ce qu'on voit. old : la construction qu'on quitte
+function consPlace(Vb,old){if(!TL)return;let same=false;
+  if(Vb){FOFF=PT(0,0);user={z:1,dx:0,dy:0};const v0=fitView(),b=consBox(TL,FOFF),F=PT((b[0]+b[2])/2,(b[1]+b[3])/2);
+    const cx=v0.ox+F.x*v0.S,cy=v0.oy-F.y*v0.S,P=PT((cx-Vb.ox)/Vb.S,(Vb.oy-cy)/Vb.S);
+    FOFF=PT(Math.round(P.x-F.x),Math.round(P.y-F.y));user={z:1,dx:0,dy:0};const v1=fitView();
+    same=Vb.S<=v1.S*1.0005;if(same)setMapping(Vb);}
+  const nb=consBox(TL,FOFF),c=PT((nb[0]+nb[2])/2,(nb[1]+nb[3])/2),inb=q=>c.x>=q[0]&&c.x<=q[2]&&c.y>=q[1]&&c.y<=q[3];
+  for(let i=CONS.length-1;i>=0;i--)if(inb(CONS[i].box))CONS.splice(i,1);
+  if(old&&!inb(old.box))CONS.push(old);
+  const gp=q=>[q[0]-0.5,q[1]-0.5,q[2]+0.5,q[3]+0.5],hit=q=>CONS.some(o=>boxX(gp(o.box),q));
+  if(same&&hit(nb)){const V=fitView(),[ax,ay,aw,ah]=freeArea(),m=10*KK;
+    const vis=q=>V.ox+q[0]*V.S>=ax+m&&V.ox+q[2]*V.S<=ax+aw-m&&V.oy-q[3]*V.S>=ay+m&&V.oy-q[1]*V.S<=ay+ah-m;
+    let best=null;for(let dx=-15;dx<=15;dx++)for(let dy=-10;dy<=10;dy++){const d=dx*dx+dy*dy;if(best&&d>=best.d)continue;
+      const q=[nb[0]+dx,nb[1]+dy,nb[2]+dx,nb[3]+dy];if(!hit(q)&&vis(q))best={d,dx,dy};}
+    if(best){FOFF=PT(FOFF.x+best.dx,FOFF.y+best.dy);setMapping(Vb);}}}
+function consHit(x,y){if(!CONS.length||FREE.blank||STU)return -1;const b=croqBox();if(b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return -1;
+  const V=fitView(),P=PT((x-V.ox)/V.S,(V.oy-y)/V.S),m=Math.max(0.3,12/V.S),inB=q=>P.x>=q[0]-m&&P.x<=q[2]+m&&P.y>=q[1]-m&&P.y<=q[3]+m;
+  if(TL&&inB(consBox(TL,FOFF)))return -1;for(let i=CONS.length-1;i>=0;i--)if(inB(CONS[i].box))return i;return -1;}
+// un clic sur une autre construction de la feuille : elle redevient la construction affichée (finie), à sa place, sans que
+// la vue bouge ; celle qu'on quitte reste sur la feuille
+function consPick(i){const o=CONS[i];if(!o)return;const Vb=viewNoSk();CONS.splice(i,1);
+  if(TL&&BUILT&&!FREE.blank){const cur=consMake(BUILT,FOFF);if(cur)CONS.push(cur);}
+  CONSH=-1;cv.title='';CONSV++;FREE.cache=null;FOFF=PT(o.off.x,o.off.y);
+  const D=o.D;$('kw').value=toText(D);setForm(D);DATA=D;ORD=D.ord||null;ORDT=ordKey(D);SK.ab=D.ab!=null?D.ab:null;skRotUI();$('msg').innerHTML='';
+  if(construct(D,false)){skShow(false);setMapping(Vb);toEnd();consShow(Vb);}else render();}
+// la construction reprise dépasse de l'écran : la vue se déplace (même échelle) pour la montrer en entier
+function consShow(Vb){if(!TL)return;const V=fitView(),[ax,ay,aw,ah]=freeArea(),m=10*KK,q=consBox(TL,FOFF);
+  if(V.ox+q[0]*V.S>=ax+m&&V.ox+q[2]*V.S<=ax+aw-m&&V.oy-q[3]*V.S>=ay+m&&V.oy-q[1]*V.S<=ay+ah-m)return;
+  user={z:1,dx:0,dy:0};const v1=fitView();if(Vb.S>v1.S){render();return;}
+  const fx=(q[0]+q[2])/2,fy=(q[1]+q[3])/2,cx=v1.ox+fx*v1.S,cy=v1.oy-fy*v1.S;setMapping({S:Vb.S,ox:cx-fx*Vb.S,oy:cy+fy*Vb.S});render();}
 
 /* bouton « Modifier » du croquis de la construction : le croquis de la nouvelle figure s'ouvre avec les données de la
    construction affichée (lettres, type, ordre, rotation compris), pour les changer */
@@ -2426,8 +2488,14 @@ function fromForm(){relabel();const D=isTri()?formData():formDataQ();ordPrune(D)
 function fromText(){const r=parseText($('kw').value);if(!r.err.length){setForm(r.D);DATA=r.D;ORD=r.D.ord||null;ORDT=ordKey(r.D);SK.ab=r.D.ab!=null?r.D.ab:null;skRotUI();}
   $('msg').innerHTML=r.err.concat(r.warn).map(m=>'<div class="'+(r.err.length?'err':'warn')+'">'+rich(m)+'</div>').join('');if(!r.err.length)skUpdate();return r;}
 function go(){const r=parseText($('kw').value);
-  if(r.err.length){TL=null;SOL=null;playing=false;MSG=r.err[0];$('msg').innerHTML=r.err.map(m=>'<div class="err">'+rich(m)+'</div>').join('');ui();render();return;}
-  setForm(r.D);DATA=r.D;SK.ab=r.D.ab!=null?r.D.ab:null;skRotUI();if(construct(r.D,true))skShow(false);if(r.warn.length)$('msg').innerHTML+=r.warn.map(m=>'<div class="warn">'+rich(m)+'</div>').join('');
+  // la construction qu'on quitte reste sur la feuille (sauf si la nouvelle la recouvre) ; la vue ne bouge pas
+  const Vb=TL?viewNoSk():BASEV?fitView():null,old=TL&&BUILT&&!FREE.blank?consMake(BUILT,FOFF):null;
+  if(r.err.length){if(old){CONS.push(old);CONSV++;}if(Vb)BASEV={S:Vb.S,ox:Vb.ox,oy:Vb.oy};user={z:1,dx:0,dy:0};
+    TL=null;SOL=null;playing=false;MSG=r.err[0];$('msg').innerHTML=r.err.map(m=>'<div class="err">'+rich(m)+'</div>').join('');ui();render();return;}
+  setForm(r.D);DATA=r.D;SK.ab=r.D.ab!=null?r.D.ab:null;skRotUI();
+  if(construct(r.D,true)){skShow(false);consPlace(Vb,old);}
+  else if(old)CONS.push(old);
+  CONSV++;FREE.cache=null;render();if(r.warn.length)$('msg').innerHTML+=r.warn.map(m=>'<div class="warn">'+rich(m)+'</div>').join('');
   if(window.matchMedia('(max-aspect-ratio: 1/1)').matches)$('stage').scrollIntoView({behavior:'smooth'});}
 
 const EX=[
@@ -2494,14 +2562,15 @@ function init(){
   $('bFull').onclick=fullscreen;
   const bind=(id,key,rebuild)=>{const el=$(id);el.checked=!!SET[key];
     el.onchange=()=>{SET[key]=el.checked;saveSet();
-      if(rebuild&&SOL&&BUILT){const i=shownStep(),ab=TL.ab,ab0=SK.ab;SK.ab=ab;construct(BUILT,false);SK.ab=ab0;T=Math.min(TL.end,TL.steps[Math.min(i,TL.steps.length-1)].t1);chSyncAns();}render();ui();};};
+      if(rebuild&&SOL&&BUILT){const i=shownStep(),ab=TL.ab,ab0=SK.ab,u=Object.assign({},user);SK.ab=ab;construct(BUILT,false);SK.ab=ab0;user=u;
+        for(let j=0;j<CONS.length;j++)CONS[j]=consMake(CONS[j].D,CONS[j].off)||CONS[j];T=Math.min(TL.end,TL.steps[Math.min(i,TL.steps.length-1)].t1);chSyncAns();}render();ui();};};
   bind('oCroq','croquis');bind('oGrid','grid');bind('oCodes','codes',true);bind('oKeep','keep');
   window.addEventListener('keydown',e=>{const tg=e.target.tagName,box=tg==='INPUT'&&['checkbox','radio','button','range'].includes(e.target.type);
     // fenêtre « Lien élèves » ouverte : ses champs et ses boutons gardent leurs touches ; Échap la ferme
     if(!$('lkDlg').hidden){if(e.key==='Escape')lkShow(false);return;}
     if((tg==='INPUT'&&!box)||tg==='TEXTAREA'||tg==='SELECT'){if(e.key==='Escape')e.target.blur();return;}
     if(e.ctrlKey||e.metaKey||e.altKey)return;
-    // page élève : pas de nouveau croquis (C), pas de boucle (L), « Choisir l'ordre » (O) seulement si l'enseignant l'a donné
+    // page élève : pas de nouveau croquis (C), pas de boucle (L), « Choisir la démarche » (O) seulement si l'enseignant l'a donnée
     if(STU&&/^[cClL]$/.test(e.key))return;if(STU&&/^[oO]$/.test(e.key)&&!STU.o.includes('o'))return;
     // Espace : toujours lecture / pause, même quand une case (« Je choisis l'ordre »…) ou un bouton a le focus (sa demande du 27.11.2026)
     if(e.key===' '&&(box||tg==='BUTTON')){e.target.blur();}
@@ -2520,17 +2589,21 @@ function init(){
     if(pts.size===2&&pinch){const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(pinch.z*d/pinch.d/user.z,(a[0]+b[0])/2,(a[1]+b[1])/2);}
     if(!playing)render();});
   let dn=null;cv.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];});
-  cv.addEventListener('pointerup',e=>{if(!dn)return;const mv=Math.hypot(e.clientX-dn[0],e.clientY-dn[1]);dn=null;if(mv>6)return;const b=croqBox();if(!b)return;
+  cv.addEventListener('pointerup',e=>{if(!dn)return;const mv=Math.hypot(e.clientX-dn[0],e.clientY-dn[1]);dn=null;if(mv>6)return;const b=croqBox();
     const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-    if(!SK.open&&inEdit(x,y)){oPopHide();editSketch();return;}
+    if(b&&!SK.open&&inEdit(x,y)){oPopHide();editSketch();return;}
     // « Je choisis l'ordre » : un clic sur le croquis choisit la suite
     if(CHO.pend!=null){const h=chHit(x,y);if(h)chPick(h,x,y);else oPopHide();return;}
-    if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h&&!SK.open&&!STU){newSketch();}});
+    if(b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h&&!SK.open&&!STU){newSketch();return;}
+    const i=consHit(x,y);if(i>=0)consPick(i);});   // une autre construction de la feuille : on y revient
   cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&TL){const r=cv.getBoundingClientRect(),h=!SK.open&&inEdit(e.clientX-r.left,e.clientY-r.top);
       if(h!==!!TL.editHover){TL.editHover=h;cv.style.cursor=h?'var(--cp,pointer)':'';if(!playing)render();}if(h)return;}
+    if(e.pointerType==='mouse'&&CHO.pend==null&&(CONS.length||CONSH>=0)){const r=cv.getBoundingClientRect(),i=e.buttons?-1:consHit(e.clientX-r.left,e.clientY-r.top);
+      if(i!==CONSH){CONSH=i;cv.title=i>=0?'Clic : revenir à cette construction':'';if(!playing)render();}}
     if(CHO.pend==null||e.pointerType!=='mouse')return;const r=cv.getBoundingClientRect();const h=chHit(e.clientX-r.left,e.clientY-r.top);
     const key=h?(h.P!=null?'P'+h.P:'S'+h.a+h.b):null;cv.style.cursor=h?'var(--cp,pointer)':'';if(key!==(CHO.hover&&CHO.hover.key)){CHO.hover=h?Object.assign({key},h):null;render();}});
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('pointerleave',()=>{if(CONSH>=0){CONSH=-1;cv.title='';if(!playing)render();}});
   cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*0.0015),e.clientX,e.clientY);if(!playing)render();},{passive:false});
   cv.addEventListener('dblclick',()=>{user={z:1,dx:0,dy:0};render();});
   window.addEventListener('resize',()=>{render();});
@@ -2547,8 +2620,8 @@ function stuFitCtrl(){if(!STU)return;const B=document.body.classList,k=innerWidt
   if(k===stuCtrlK)return;stuCtrlK=k;B.remove('ctrl2');if($('prog').getBoundingClientRect().width<4*skRem())B.add('ctrl2');}
 /* page élève : classes de la page (le CSS cache le reste), volet des étapes fermé, titre */
 function stuInit(){const B=document.body.classList;B.add('stu','nopanel');if(STU.o.includes('o'))B.add('stuo');
-  // « Choisir l'ordre » s'appelle « Je choisis la démarche » pour les élèves (sa demande du 28.11.2026)
-  {const L=$('tgChoose');L.querySelector('.lg').textContent=L.querySelector('.sm').textContent='Je choisis la démarche';
+  // case « Choisir la démarche » (son nom du 28.11.2026, les deux pages) : en entier aussi sur un écran étroit
+  {const L=$('tgChoose');L.querySelector('.sm').textContent='Choisir la démarche';
     L.title='La construction s’arrête là où tu peux choisir : clique alors sur le croquis (O)';}
   $('bPanel').querySelector('span').textContent='Étapes';pgPanelUI();}
 function stuTitle(r){let t=STU.t;if(!t)t=!r.err.length&&r.D?figTitle(r.D):'Construction';
@@ -2556,7 +2629,7 @@ function stuTitle(r){let t=STU.t;if(!t)t=!r.err.length&&r.D?figTitle(r.D):'Const
   // lien incomplet ou abîmé (un lien fait par la page donne toujours une construction)
   if(r.err.length||!STU.k||!TL){const w=!STU.k?'':(r.err.length?r.err[0]:MSG||'');
     MSG='Ce lien ne marche pas'+(w?NB+': '+w.charAt(0).toLowerCase()+w.slice(1):'.')+' Demande le lien à ton enseignant.';ui();render();}}
-function zoomAt(f,x,y){const r=cv.getBoundingClientRect();x-=r.left;y-=r.top;const nz=clamp(user.z*f,0.3,8);f=nz/user.z;
+function zoomAt(f,x,y){const r=cv.getBoundingClientRect();x-=r.left;y-=r.top;const nz=clamp(user.z*f,Math.min(0.3,user.z),Math.max(8,user.z));f=nz/user.z;
   user.dx=(user.dx+CW/2-x)*f+x-CW/2;user.dy=(user.dy+CH/2-y)*f+y-CH/2;user.z=nz;}
 function openSet(o){$('setDlg').hidden=!o;}
 function fullscreen(){const d=document;try{if(!d.fullscreenElement)d.documentElement.requestFullscreen();else d.exitFullscreen();}catch(e){}setTimeout(render,200);}
@@ -2895,10 +2968,10 @@ function skInit(){const cvs=$('skcv');let down=null,turn=null;
       if(!turn){skPop(null);const P=skOrient(M.P,SK.ab);turn={a0:angP(down),ab0:angOf(sub(P[1],P[0]))};SK.anim=false;}
       let ab=turn.ab0-(angP(p)-turn.a0);ab=((ab%360)+540)%360-180;const sn=Math.round(ab/15)*15;if(Math.abs(ab-sn)<3)ab=sn;SK.ab=Math.round(ab);SK.hover=null;skDraw();return;}
     if(e.pointerType!=='mouse')return;
-    if(SK.ordMode){const h=skOrdHit(pos(e)),key=h?(h.back!=null?'b'+h.back:h.P!=null?'P'+h.P:'S'+h.a+h.b):null;cvs.style.cursor=h?'pointer':'default';
+    if(SK.ordMode){const h=skOrdHit(pos(e)),key=h?(h.back!=null?'b'+h.back:h.P!=null?'P'+h.P:'S'+h.a+h.b):null;cvs.style.cursor=h?'var(--cp,pointer)':'default';
       if(key!==(SK.ordHover&&SK.ordHover.key)){SK.ordHover=h?Object.assign({key},h):null;skDraw();}return;}
     const h=skHit(pos(e));const nh=h?{key:h.it.key,sec:h.it.key==='qw'?h.sec:undefined}:null;
-    cvs.style.cursor=h?'pointer':'default';const same=(SK.hover&&nh&&SK.hover.key===nh.key&&SK.hover.sec===nh.sec)||(!SK.hover&&!nh);if(!same){SK.hover=nh;skDraw();}});
+    cvs.style.cursor=h?'var(--cp,pointer)':'default';const same=(SK.hover&&nh&&SK.hover.key===nh.key&&SK.hover.sec===nh.sec)||(!SK.hover&&!nh);if(!same){SK.hover=nh;skDraw();}});
   cvs.addEventListener('pointerleave',()=>{if(SK.hover){SK.hover=null;skDraw();}});
   $('skX').onclick=()=>skShow(false);
   $('skOrd').onclick=()=>{if(!skOrdOK())return;SK.ordMode=!SK.ordMode;SK.ordHover=null;skPop(null);skOrdUI();if(SK.M)skStatus(SK.M);skDraw();};$('skRot').onclick=()=>{SK.ab=null;skRotUI();SK.last=null;fromForm();skDraw();};$('skGo').onclick=()=>{skPop(null);go();};
@@ -3027,7 +3100,7 @@ function frArcX(c1,c2){const d=dist(c1.c,c2.c),o=[];if(d<1e-9||d>c1.r+c2.r+1e-9|
   for(const p of h<1e-9?[m]:[add(m,mul(n,h)),sub(m,mul(n,h))])if(frAngIn(angOf(sub(p,c1.c)),c1.a0,c1.a1)&&frAngIn(angOf(sub(p,c2.c)),c2.a0,c2.a1))o.push(p);return o;}
 /* P : points où s'aimanter (extrémités, centres des arcs, points marqués, croisements des traits ; ceux de la construction
    affichée) ; lines : droites des segments tracés et de la construction (pour poser un instrument le long) */
-function frGeo(){const bg=TL&&!FREE.blank?TL.id+':'+T.toFixed(3):'';const key=FREE.ver+'|'+bg;if(FREE.cache&&FREE.cache.key===key)return FREE.cache;
+function frGeo(){const bg=TL&&!FREE.blank?TL.id+':'+T.toFixed(3)+':'+FOFF.x+','+FOFF.y:'';const key=FREE.ver+'|'+bg+'|'+CONSV;if(FREE.cache&&FREE.cache.key===key)return FREE.cache;
   const L=[],C=[],P=[],lines=[];
   for(const s of FREE.strokes){if(s.live)continue;
     if(s.t==='seg'){for(const [t0,t1] of s.iv)L.push({a:lerpP(s.a,s.b,t0),b:lerpP(s.a,s.b,t1)});
@@ -3035,10 +3108,13 @@ function frGeo(){const bg=TL&&!FREE.blank?TL.id+':'+T.toFixed(3):'';const key=FR
     else if(s.t==='arc'){for(const [t0,t1] of s.iv)C.push({c:s.c,r:s.r,a0:lerp(s.a0,s.a1,t0),a1:lerp(s.a0,s.a1,t1)});P.push(s.c);}
     else if(s.t==='free'){const q=frSimp(s);for(let i=1;i<q.length;i++)L.push({a:q[i-1],b:q[i],f:s});P.push(s.pts[0],s.pts[s.pts.length-1]);}
     else if(s.t==='pt')P.push(s.p);}
-  if(bg){const r=TL.rot||0;for(const e of TL.els){const p=prog(e,T);if(p<=0)continue;
-      if(e.type==='seg'){const a=rot(e.p,r),b=rot(lerpP(e.p,e.q,p),r);L.push({a,b});lines.push({a,b});P.push(a);if(p>=1)P.push(b);}
-      else if(e.type==='arc'){const a1=e.a0+(e.a1-e.a0)*p;C.push({c:rot(e.c,r),r:e.r,a0:Math.min(e.a0,a1)+r,a1:Math.max(e.a0,a1)+r});P.push(rot(e.c,r));}
-      else if(e.type==='dot')P.push(rot(e.p,r));}}
+  const geoOf=(tl,t,off,all)=>{const r=tl.rot||0,W=p=>add(rot(p,r),off),endT=tl.end-0.001;for(const e of tl.els){const p=prog(e,t);if(p<=0)continue;
+      if(!all&&!SET.keep&&t>=endT&&(e.type==='arc'||e.type==='dot'||(e.type==='seg'&&isConstr(e.st))))continue;   // autres constructions : ce qu'on voit
+      if(e.type==='seg'){const a=W(e.p),b=W(lerpP(e.p,e.q,p));L.push({a,b});lines.push({a,b});P.push(a);if(p>=1)P.push(b);}
+      else if(e.type==='arc'){const a1=e.a0+(e.a1-e.a0)*p;C.push({c:W(e.c),r:e.r,a0:Math.min(e.a0,a1)+r,a1:Math.max(e.a0,a1)+r});P.push(W(e.c));}
+      else if(e.type==='dot')P.push(W(e.p));}};
+  if(bg)geoOf(TL,T,FOFF,true);
+  if(!FREE.blank)for(const o of CONS)geoOf(o.TL,o.TL.end,o.off,false);
   const bb=L.map(l=>[Math.min(l.a.x,l.b.x),Math.min(l.a.y,l.b.y),Math.max(l.a.x,l.b.x),Math.max(l.a.y,l.b.y)]),many=L.length>1500;
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){if(L[i].f&&(L[i].f===L[j].f||(many&&L[j].f)))continue;const A=bb[i],B=bb[j];
     if(A[2]<B[0]||B[2]<A[0]||A[3]<B[1]||B[3]<A[1])continue;const q=frSegX(L[i],L[j]);if(q)P.push(q);}
@@ -3101,14 +3177,16 @@ function frStyle(hl){const f=SET.fr;return hl?{col:FR_HL[f.hc],w:FR_HLW[f.hw],mp
 function frPush(){const r=FREE.redo,a=FREE.strokes.slice();a.blank=!!FREE.blank;FREE.hist.push(a);if(FREE.hist.length>300)FREE.hist.shift();FREE.redo=[];return r;}
 function frDone(){for(const s of FREE.strokes)if(s.live){delete s.live;s._bb=null;s._simp=null;}FREE.ver++;frBtns();}
 function frUndo(){if(!FREE.hist.length||FREE.gs.size||FREE.anim)return;FREE.sel=[];FREE.strokes.blank=!!FREE.blank;FREE.redo.push(FREE.strokes);FREE.strokes=FREE.hist.pop();FREE.ver++;
+  if(FREE.strokes.cons){CONS.push(...FREE.strokes.cons);delete FREE.strokes.cons;FREE.redo[FREE.redo.length-1].consClr=true;CONSV++;}
   if(FREE.strokes.blank!=null&&FREE.strokes.blank!==!!FREE.blank)frSetBlank(FREE.strokes.blank);frBtns();frReq();}
 function frRedo(){if(!FREE.redo.length||FREE.gs.size||FREE.anim)return;FREE.sel=[];FREE.strokes.blank=!!FREE.blank;FREE.hist.push(FREE.strokes);FREE.strokes=FREE.redo.pop();FREE.ver++;
+  if(FREE.strokes.consClr){delete FREE.strokes.consClr;FREE.hist[FREE.hist.length-1].cons=CONS.splice(0);CONSV++;}
   if(FREE.strokes.blank!=null&&FREE.strokes.blank!==!!FREE.blank)frSetBlank(FREE.strokes.blank);frBtns();frReq();}
 /* « Tout effacer » : les traits et la construction, pour une feuille vide (sa remarque du 28.11.2026 : « supprimer doit
    supprimer la construction, non ? sinon il manque une manière de le faire efficacement ») ; « Annuler » fait tout revenir,
    ▶ (ou une étape, « Construire ») fait revenir la construction */
-function frCanClear(){return FREE.strokes.length>0||(!!TL&&!FREE.blank);}
-function frClear(){if(!frCanClear())return;frPush();FREE.strokes=[];FREE.sel=[];FREE.ver++;frSetBlank(true);frBtns();
+function frCanClear(){return FREE.strokes.length>0||(!!TL&&!FREE.blank)||CONS.length>0;}
+function frClear(){if(!frCanClear())return;frPush();FREE.hist[FREE.hist.length-1].cons=CONS.splice(0);CONSV++;FREE.strokes=[];FREE.sel=[];FREE.ver++;frSetBlank(true);frBtns();
   frHint('Feuille vide. « Annuler » fait tout revenir ; ▶ fait revenir la construction.');frReq();}
 /* feuille vide (ou pas) sans que la vue bouge : le zoom et le déplacement compensent la place du croquis */
 function frSetBlank(v){v=!!v;if(v===!!FREE.blank)return;const Vb=fitView();FREE.blank=v;
@@ -3373,10 +3451,13 @@ function frHover(x,y){if(STU)return false;const V=FREE.V=frView(),P=frS2W(V,x,y)
   if(t==='seg'&&!inCroq){FREE.hov=null;const sc=FREE.sc;const q=frSnapAny(P,frTol());FREE.snapShow=q;cur='crosshair';
     if(sc&&sc.A)sc.B=frSegB(P);}
   else{const h=frHit(P,12,t==='pen'||t==='hl');FREE.hov=h;
-    if(h)cur=h.k==='edge'?'crosshair':h.k==='handle'||h.k==='cknob'||h.k==='rlen'?'grab':h.k==='cmine'?'pointer':'move';
-    else if(!inCroq&&t!=='hand'){cur='crosshair';if(t==='er'){cur='none';FREE.erP=P;}
+    // crayon, surligneur : leur curseur (sa demande du 28.11.2026 : « quand on écrit avec un stylo il faut un curseur stylo,
+    // pareil pour surligneur » ; pas pour la gomme), aussi contre le bord d'un instrument
+    const tc=t==='pen'||t==='hl'?t:'crosshair';
+    if(h)cur=h.k==='edge'?tc:h.k==='handle'||h.k==='cknob'||h.k==='rlen'?'grab':h.k==='cmine'?'pointer':'move';
+    else if(!inCroq&&t!=='hand'){cur=tc;if(t==='er'){cur='none';FREE.erP=P;}
       else if(t==='sel'){const sb=frSelBox();if(sb&&P.x>=sb[0]&&P.x<=sb[2]&&P.y>=sb[1]&&P.y<=sb[3])cur='move';}}}
-  if(cur){cv.style.cursor=cur==='crosshair'?FREE.xc:FR_CUR[cur]||cur;FREE.cur=true;}else if(FREE.cur){cv.style.cursor='';FREE.cur=false;}
+  if(cur){cv.style.cursor=cur==='crosshair'?FREE.xc:cur==='pen'||cur==='hl'?frToolCur(cur):FR_CUR[cur]||cur;FREE.cur=true;}else if(FREE.cur){cv.style.cursor='';FREE.cur=false;}
   frHint();frReq();return !!cur;}
 /* ---------------------------------------------------------------- raccourcis : segment (deux clics), arc */
 function frSegB(P){const A=FREE.sc.A,q=frSnapAny(P,frTol());FREE.snapShow=q;if(q)return q;if(!SET.fr.mag)return P;
@@ -3480,34 +3561,40 @@ function frPopHide(){const p=$('fpop');if(p&&!p.hidden){p.hidden=true;FREE.pop=n
 function frEscOn(){return !!(FREE.pop||FREE.sel.length||(FREE.sc&&FREE.sc.A));}
 function frEsc(){if(FREE.pop){frPopHide();return;}if(FREE.sel.length){FREE.sel=[];frHint();frReq();return;}
   if(FREE.sc){FREE.sc.A=null;FREE.sc.B=null;}FREE.snapShow=null;FREE.bub=null;frHint();frReq();}
-/* curseurs foncés bordés de blanc, un peu plus grands (sa remarque du 28.11.2026 : « le curseur main blanche qu'on ne voit
-   pas ») : main ouverte (glisser), main qui montre (cliquer), flèches (déplacer), croix (tracer) ; dessinés une fois, en PNG */
+/* curseurs noirs bordés de blanc, un peu plus grands (sa remarque du 28.11.2026 : « le curseur main blanche qu'on ne voit
+   pas » ; puis « fais des curseurs classiques mais en noir », « pas de mains dans les curseurs, juste le pointeur ») : la
+   flèche (cliquer, glisser), quatre flèches (déplacer un instrument), croix (tracer) ; dessinés une fois, en PNG */
 function frCursorImg(N,draw){const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');draw(g,N/32);return c.toDataURL();}
-function frCaps(g,k,x0,y0,x1,y1,w){g.beginPath();g.moveTo(x0*k,y0*k);g.lineTo(x1*k,y1*k);g.lineWidth=w*k;g.lineCap='round';g.stroke();}
-/* main : des « gélules » (doigts, pouce) et une paume ; d'abord le contour blanc de tout, puis le remplissage foncé */
-function frHand(g,k,parts,palm){const ink='#1b2a41';
-  const shape=(lw,col)=>{g.strokeStyle=col;g.fillStyle=col;for(const p of parts)frCaps(g,k,p[0],p[1],p[2],p[3],p[4]+lw);
-    g.beginPath();g.roundRect((palm[0]-lw/2)*k,(palm[1]-lw/2)*k,(palm[2]+lw)*k,(palm[3]+lw)*k,(palm[4]+lw/2)*k);g.fill();};
-  shape(3.4,'#fff');shape(0,ink);
-  g.strokeStyle='rgba(255,255,255,0.85)';g.lineWidth=0.9*k;g.lineCap='round';for(const p of parts)if(p[5]){g.beginPath();g.moveTo(p[5][0]*k,p[5][1]*k);g.lineTo(p[5][2]*k,p[5][3]*k);g.stroke();}}
 function frCursor(){const set=(v,val)=>document.documentElement.style.setProperty(v,val);
   try{const N=40,u=N/32;
-    // main ouverte : 4 doigts, pouce, paume ; traits blancs entre les doigts
-    const grab=frCursorImg(N,(g,k)=>frHand(g,k,[[10.6,7.5,10.6,17,3.6,[12.5,12,12.5,17]],[14.6,5.2,14.6,17,3.6,[16.5,11,16.5,17]],[18.6,6.2,18.6,17,3.6,[20.5,12,20.5,17]],[22.4,9,22.4,17.5,3.3],[8.2,21,4.6,16.2,3.6]],[8.6,14.5,16,14.5,5]));
-    // main qui montre : l'index levé (bout = point chaud), les autres doigts pliés
-    const point=frCursorImg(N,(g,k)=>frHand(g,k,[[11.2,3.2,11.2,17,3.6,[13.1,13,13.1,18]],[15.2,12,15.2,18,3.6,[17.1,14,17.1,18.5]],[19.2,13,19.2,18.5,3.6,[21.1,15,21.1,19]],[23,14.5,23,19.5,3.3],[9,22.5,5.6,18.6,3.6]],[9.2,15.5,15.6,14.2,5]));
-    // déplacer : quatre flèches
-    const move=frCursorImg(N,(g,k)=>{const m=16;for(const [lw,col] of [[4.2,'#fff'],[1.9,'#1b2a41']]){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw*k;g.lineCap='round';g.lineJoin='round';
+    // pas de mains (sa demande du 28.11.2026 : « fais des curseurs classiques mais en noir » ; « pas de mains dans les curseurs,
+    // juste le pointeur ») : la flèche habituelle, noire bordée de blanc, pour cliquer comme pour glisser (pointe = point chaud)
+    const arrow=frCursorImg(N,(g,k)=>{g.translate(2*k,2*k);g.scale(k,k);const P=new Path2D('M 1 1 L 1 17.2 L 5 13.4 L 7.8 19.6 L 10.4 18.5 L 7.7 12.5 L 12.7 12.5 Z');
+      g.lineJoin='round';g.strokeStyle='#fff';g.lineWidth=2.2;g.stroke(P);g.fillStyle='#000';g.fill(P);});
+    // déplacer : quatre flèches, noires bordées de blanc
+    const move=frCursorImg(N,(g,k)=>{const m=16;for(const [lw,col] of [[4.2,'#fff'],[1.9,'#000']]){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw*k;g.lineCap='round';g.lineJoin='round';
         g.beginPath();g.moveTo(m*k,5*k);g.lineTo(m*k,27*k);g.moveTo(5*k,m*k);g.lineTo(27*k,m*k);g.stroke();
         for(const [x,y,dx,dy] of [[m,2.5,0,1],[m,29.5,0,-1],[2.5,m,1,0],[29.5,m,-1,0]]){g.beginPath();g.moveTo(x*k,y*k);g.lineTo((x+dx*5-dy*3.6)*k,(y+dy*5-dx*3.6)*k);g.lineTo((x+dx*5+dy*3.6)*k,(y+dy*5+dx*3.6)*k);g.closePath();g.fill();if(lw>2)g.stroke();}}});
-    set('--cg','url('+grab+') '+Math.round(15*u)+' '+Math.round(14*u)+', grab');set('--cp','url('+point+') '+Math.round(11.2*u)+' '+Math.round(1.6*u)+', pointer');
+    const ah=Math.round(3*u)+' '+Math.round(3*u);set('--cg','url('+arrow+') '+ah+', default');set('--cp','url('+arrow+') '+ah+', default');
     set('--cm','url('+move+') '+Math.round(16*u)+' '+Math.round(16*u)+', move');
     // croix de précision (tracer)
     const M=44,mm=M/2,cross=frCursorImg(M,(g)=>{const L=(w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();for(const [a,b,e,d] of [[mm,4,mm,mm-6],[mm,mm+6,mm,M-4],[4,mm,mm-6,mm],[mm+6,mm,M-4,mm]]){g.moveTo(a,b);g.lineTo(e,d);}g.stroke();};
-      L(6,'#fff');L(2.8,'#1b2a41');g.fillStyle='#fff';g.beginPath();g.arc(mm,mm,3.6,0,7);g.fill();g.fillStyle='#1b2a41';g.beginPath();g.arc(mm,mm,2,0,7);g.fill();});
+      L(6,'#fff');L(2.8,'#000');g.fillStyle='#fff';g.beginPath();g.arc(mm,mm,3.6,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.arc(mm,mm,2,0,7);g.fill();});
     FREE.xc='url('+cross+') '+mm+' '+mm+', crosshair';}
   catch(_){FREE.xc='crosshair';}}
 const FR_CUR={grab:'var(--cg,grab)',move:'var(--cm,move)',pointer:'var(--cp,pointer)'};
+/* curseur du crayon et du surligneur : noirs bordés de blanc, la pointe à la couleur choisie (point chaud = la pointe) ;
+   un dessin par outil et par couleur, gardé */
+function frToolCur(t){const col=t==='pen'?FR_PEN[SET.fr.pc]:FR_HL[SET.fr.hc],key=t+col;FREE.tcur=FREE.tcur||{};if(FREE.tcur[key])return FREE.tcur[key];
+  let v;try{const N=40,tx=4,ty=36;
+    const img=frCursorImg(N,g=>{g.translate(tx,ty);g.rotate(-Math.PI/4);g.lineJoin='round';
+      const body=t==='pen'?'M 0 0 L 7 -3.4 L 30 -3.4 Q 33 0 30 3.4 L 7 3.4 Z':'M 0 -2.6 L 6 -5 L 30 -5 L 30 5 L 6 5 L 1.5 1.2 Z';
+      const tip=t==='pen'?'M 0 0 L 2.8 -1.4 L 2.8 1.4 Z':'M 0 -2.6 L 6 -5 L 6 5 L 1.5 1.2 Z';
+      const P=new Path2D(body);g.strokeStyle='#fff';g.lineWidth=2.6;g.stroke(P);g.fillStyle='#000';g.fill(P);
+      g.fillStyle=col;g.fill(new Path2D(tip));
+      g.strokeStyle='#fff';g.lineWidth=0.9;g.beginPath();if(t==='pen'){g.moveTo(7,-3.4);g.lineTo(7,3.4);g.moveTo(25,-3.4);g.lineTo(25,3.4);}else{g.moveTo(6,-5);g.lineTo(6,5);g.moveTo(24,-5);g.lineTo(24,5);}g.stroke();});
+    v='url('+img+') '+tx+' '+ty+', crosshair';}catch(_){v=FREE.xc||'crosshair';}
+  return FREE.tcur[key]=v;}
 function frInit(){frBuild();frBtns();frFileInit();frCursor();pgInit();
   $('fsel').innerHTML='<button type="button" data-a="dup" title="Dupliquer (Ctrl+D)"><svg viewBox="0 0 24 24">'+FR_IC.dup+'</svg><span>Dupliquer</span></button><button type="button" data-a="del" title="Supprimer (Suppr)"><svg viewBox="0 0 24 24">'+FR_IC.clr+'</svg><span>Supprimer</span></button>';
   $('fsel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='dup')frSelDup();else frSelDel();};
@@ -3547,7 +3634,8 @@ function frSaveObj(){const I=FREE.inst;
   const st=FREE.strokes.filter(s=>!s.live).map(s=>{const o={t:s.t,col:s.col,w:s.w,mp:s.mp};if(s.hl)o.hl=true;
     if(s.t==='seg'){o.a=frRP(s.a);o.b=frRP(s.b);o.iv=s.iv.map(q=>q.map(frR));}else if(s.t==='arc'){o.c=frRP(s.c);o.r=frR(s.r);o.a0=frR(s.a0);o.a1=frR(s.a1);o.iv=s.iv.map(q=>q.map(frR));}
     else if(s.t==='pt')o.p=frRP(s.p);else o.pts=s.pts.map(frRP);return o;});
-  return {app:FR_FILE,v:2,saved:new Date().toISOString(),kw:BUILT?toText(BUILT):null,rot:TL&&TL.ab!=null?TL.ab:null,T:TL?frR(T):0,
+  return {app:FR_FILE,v:2,saved:new Date().toISOString(),kw:TL&&BUILT?toText(BUILT):null,rot:TL&&TL.ab!=null?TL.ab:null,T:TL?frR(T):0,off:[FOFF.x,FOFF.y],
+    cons:CONS.map(o=>({kw:toText(o.D),off:[o.off.x,o.off.y]})),
     user:{z:frR(user.z),dx:frR(user.dx),dy:frR(user.dy)},order:FREE.order.slice(),
     inst:{ruler:{on:I.ruler.on,o:frRP(I.ruler.o),a:frR(I.ruler.a),L:I.ruler.L},
       prot:{on:I.prot.on,c:frRP(I.prot.c),a:frR(I.prot.a)},compass:{on:I.compass.on,n:frRP(I.compass.n),r:frR(I.compass.r),a:frR(I.compass.a),s:I.compass.s}},strokes:st};}
@@ -3560,7 +3648,10 @@ async function frSave(){const txt=JSON.stringify(frSaveObj()),name=frFileName();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);frHint('Enregistré dans tes téléchargements : '+name+'. « Ouvrir » le reprend, ici ou sur un autre ordinateur.');}
 function frLoad(txt){let o;try{o=JSON.parse(txt);}catch(e){o=null;}
   if(!o||o.app!==FR_FILE||!Array.isArray(o.strokes)){frHint('Ce fichier n’est pas un tracé de cette page.');return false;}
-  if(o.kw){$('kw').value=o.kw;const r=fromText();if(!r.err.length){const ab0=SK.ab;SK.ab=o.rot!=null?o.rot:null;construct(r.D,false);SK.ab=ab0;if(SK.open)skShow(false);if(TL){if(playing)pause();T=clamp(+o.T||0,0,TL.end);chSyncAns();}}}
+  CONS.length=0;if(Array.isArray(o.cons))for(const q of o.cons){const r=parseText(String(q.kw||''));if(r.err.length)continue;
+    const x=consMake(r.D,PT(+(q.off&&q.off[0])||0,+(q.off&&q.off[1])||0));if(x)CONS.push(x);}
+  CONSV++;CONSH=-1;
+  if(o.kw){FOFF=Array.isArray(o.off)?PT(+o.off[0]||0,+o.off[1]||0):PT(0,0);$('kw').value=o.kw;const r=fromText();if(!r.err.length){const ab0=SK.ab;SK.ab=o.rot!=null?o.rot:null;construct(r.D,false);SK.ab=ab0;if(SK.open)skShow(false);if(TL){if(playing)pause();T=clamp(+o.T||0,0,TL.end);chSyncAns();}}}
   FREE.hist=[];FREE.redo=[];FREE.sel=[];FREE.sc=null;FREE.gs.clear();
   const P=p=>PT(+p.x,+p.y);
   FREE.strokes=o.strokes.map(s=>{const q={t:s.t,col:s.col,w:+s.w,mp:+s.mp,hl:!!s.hl};
@@ -3595,7 +3686,7 @@ function lkShow(v){$('lkDlg').hidden=!v;if(!v)return;if(playing)pause();lkDraw()
 function lkDraw(){const ok=!!(BUILT&&TL&&SOL);$('lkNone').hidden=ok;$('lkBody').hidden=!ok;if(!ok)return;
   const def=figTitle(BUILT),k=lkKey(),t=$('lkT');t.placeholder=def;if(document.activeElement!==t)t.value=LK.t[k]!=null?LK.t[k]:def;
   const ch=lkChoice();$('lkO').disabled=!ch;$('lkO').checked=ch&&LK.o;$('lkOL').classList.toggle('off',!ch);
-  $('lkOL').title=ch?'':'Cette construction n’a pas de choix d’ordre.';
+  $('lkOL').title=ch?'':'Cette construction n’a pas de choix de démarche.';
   LK.title=t.value.trim()||def;LK.url=linkURL(BUILT,LK.title,lkOpts());LK.frag=LK.url.slice(LK.url.indexOf('#')+1);
   try{LK.qr=QR.make(LK.url,'M');$('lkQr').innerHTML=qrSVG(LK.qr);}catch(e){LK.qr=null;$('lkQr').innerHTML='';}
   $('lkUrl').textContent=LK.url;['lkImg','lkPng'].forEach(id=>$(id).disabled=!LK.qr);
@@ -3735,8 +3826,8 @@ function pgCroqUI(){const x=$('bCroqX'),sh=$('bCroqS');if(!x)return;
   const e=TL&&!FREE.blank&&TL.els.find(q=>q.type==='croquis'),b=e?croqBox():null,vis=!!(b&&prog(e,T)>0);
   if(x.hidden===vis)x.hidden=!vis;
   if(vis){const tp=Math.max(11,b.w*0.055),bh=Math.round(Math.max(22,tp*0.82*1.55));x.style.width=x.style.height=bh+'px';
-    // page élève : l'œil en haut à gauche du cadre (sa demande du 28.11.2026), ailleurs en haut à droite
-    x.style.left=Math.round(STU?b.x+8*KK:b.x+b.w-8*KK-bh)+'px';x.style.top=Math.round(b.y+6*KK+tp*0.5-bh/2)+'px';}
+    // l'œil en haut à gauche du cadre, avant le titre (sa demande du 28.11.2026 ; avant : en haut à droite)
+    x.style.left=Math.round(b.x+8*KK)+'px';x.style.top=Math.round(b.y+6*KK+tp*0.5-bh/2)+'px';}
   const s2=!!(TL&&!FREE.blank&&!SET.croquis&&TL.sk);if(sh.hidden===s2)sh.hidden=!s2;}
 function pgInit(){$('bCroqX').onclick=()=>pgCroq(false);$('bCroqS').onclick=()=>pgCroq(true);pgPanelUI();
   $('prog').addEventListener('pointerdown',frUnblank,true);
