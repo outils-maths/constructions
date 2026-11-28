@@ -8,7 +8,7 @@
 :root{--navy:#1b2a41;--blue:#1f5fa8;--orange:#c25b00;--red:#c0392b;--bg:#eef1f5;--line:#d3dae3;--muted:#5d6878}
 html{font-size:clamp(13px,calc(0.42vw + 0.55vh + 3px),30px)}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,"Liberation Sans",sans-serif;color:var(--navy);background:var(--bg);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+body{margin:0;font-family:Arial,Helvetica,"Liberation Sans",sans-serif;color:var(--navy);background:var(--bg);height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:.5rem;padding:.3rem .6rem;background:#fff;border-bottom:1px solid var(--line);flex:none}
 h1{font-family:"Century Gothic","URW Gothic","URW Gothic L","TeX Gyre Adventor",Arial,sans-serif;font-size:1.15rem;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -66,7 +66,7 @@ textarea{resize:vertical;min-height:3.3rem;font-size:.95rem}
 .ang::before{content:"";position:absolute;left:4%;right:4%;top:-.12em;height:.3em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M2 9 L20 1.5 L38 9' fill='none' stroke='%231b2a41' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat center/100% 100%}
 .dlg{position:fixed;inset:0;background:rgba(20,30,45,.35);display:flex;align-items:center;justify-content:center;z-index:10}
 .dlg[hidden]{display:none}
-.box{background:#fff;border-radius:.7rem;padding:1rem 1.2rem;width:min(34rem,94vw);max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.box{background:#fff;border-radius:.7rem;padding:1rem 1.2rem;width:min(34rem,94vw);max-height:92vh;max-height:92dvh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .box h2{margin:0 0 .6rem;font-size:1.15rem;font-family:"Century Gothic","URW Gothic",Arial,sans-serif}
 .opt{display:flex;flex-direction:row;align-items:center;gap:.5rem;color:var(--navy);font-size:1rem;margin:.45rem 0}
 .opt select{flex:none}
@@ -125,7 +125,7 @@ details summary{cursor:var(--cp,pointer);font-size:.88rem;color:var(--muted);pad
 #steps li.more{cursor:default;color:var(--muted);background:none;list-style:none}
 /* écran en hauteur (téléphone, écran partagé) : figure en haut, données en dessous */
 @media (max-aspect-ratio: 1/1){
-  body{height:auto;min-height:100vh;overflow:auto}
+  body{height:auto;min-height:100vh;min-height:100dvh;overflow:auto}
   #main{flex-direction:column-reverse}
   #panel{width:auto;border-right:0;border-top:1px solid var(--line)}
   #stage{flex:none}
@@ -219,6 +219,40 @@ body.stu:not(.zoomed) #bRe{display:none}
 body.stu h1{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;padding:.15rem 0}
 body.stu .cqs{left:auto;right:.5rem}
 @media (min-aspect-ratio: 1/1){body.stu #panel{width:20rem}body.stu .ptab{width:1.7rem;flex-direction:column}body.stu .ptab span{display:inline;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.85rem;letter-spacing:.04em}}
+/* téléphone (sa remarque du 28.11.2026 : « le texte des étapes est trop bas, c'est mangé dans le bord noir de mon tél ») :
+   100vh compte aussi la place de la barre d'adresse : la page prend la hauteur vraiment visible (dvh) ; page élève en hauteur,
+   volet fermé : tout tient dans l'écran, sans défiler, le dessin prend la place qui reste ; marge du bas de l'écran (encoche) */
+@media (max-aspect-ratio: 1/1){
+  body.stu.nopanel{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  body.stu.nopanel #stage{flex:1 1 auto;min-height:0}
+  body.stu.nopanel #cvw{flex:1 1 auto;min-height:0;height:auto}
+  body.stu .ptab{padding-bottom:env(safe-area-inset-bottom)}
+}
+@media (min-aspect-ratio: 1/1){body.stu #cap{padding-bottom:calc(.55rem + env(safe-area-inset-bottom))}}
+/* boutons de lecture au doigt (sa remarque du 28.11.2026 : « la coche pause est trop proche du bouton à sa gauche. réduis
+   la taille de la barre de progression pour augmenter la taille des boutons ») */
+#ctrl #tgPause{margin-left:.45rem}
+@media (pointer:coarse){
+  body.stu .cb{width:3rem;height:2.7rem}
+  body.stu #bPlay{width:3.9rem}
+  body.stu .cb svg{width:1.45rem;height:1.45rem}
+  /* bords arrondis des téléphones (sa remarque du 28.11.2026 : boutons trop près des bords) : marge à gauche et à droite */
+  body.stu #ctrl{gap:.3rem;padding:.35rem max(1.4rem,env(safe-area-inset-right)) .35rem max(1.4rem,env(safe-area-inset-left))}
+  body.stu #cap{padding-left:max(1.4rem,env(safe-area-inset-left));padding-right:max(1.4rem,env(safe-area-inset-right))}
+  body.stu #ctrl label.tg{gap:.3rem;margin:0 .1rem 0 .5rem}
+  body.stu #ctrl label.tg input{width:1.35rem;height:1.35rem}
+  body.stu #prog{min-width:1.8rem;margin:0 .2rem;height:.8rem}
+  body.stu #speed{font-size:1rem;padding:.4rem .1rem}
+}
+/* page élève : les boutons gardent leur taille, la barre de progression prend ce qui reste ; trop étroite (moins de 4rem :
+   « Je choisis la démarche » donnée, petit téléphone) : elle passe sur une ligne au-dessus, avec la vitesse (stuFitCtrl) */
+body.stu #ctrl>*{flex-shrink:0}body.stu #ctrl>#prog{flex:1 1 0}
+@media (max-width: 760px){body.stu #tgChoose .sm{white-space:normal;line-height:1.05;font-size:.8rem;max-width:5.6rem}}
+/* « Recentrer » (après un zoom) : posé sur le dessin, au-dessus de la barre, à droite ; il ne prend pas de place dans la barre */
+body.stu #ctrl{position:relative}body.stu #bRe{position:absolute;right:.6rem;bottom:calc(100% + .6rem);background:#fff;box-shadow:0 2px 8px rgba(20,40,70,.18);z-index:3}
+body.stu.ctrl2 #ctrl{flex-wrap:wrap;row-gap:.45rem}body.stu.ctrl2 #ctrl>#prog{order:-3;flex:1 1 0;margin:0 .3rem 0 .2rem}
+body.stu.ctrl2 #ctrl>#speed{order:-2}body.stu.ctrl2 #ctrl::before{content:"";order:-1;flex:0 0 100%;height:0}
+@media (max-width: 345px){body.stu .cb{width:2.6rem}body.stu #bPlay{width:3.3rem}}
 </style>
 </head>
 <body>
@@ -310,7 +344,7 @@ body.stu .cqs{left:auto;right:.5rem}
   <div id="lkNone" class="note" hidden>Construis d’abord une figure : le lien montre la construction affichée.</div>
   <div id="lkBody">
   <label class="lkt">Titre (ce que les élèves voient en haut de la page)<input id="lkT" maxlength="90" autocomplete="off" spellcheck="true"></label>
-  <label class="opt" id="lkOL"><input type="checkbox" id="lkO"> <span>Les élèves peuvent choisir l’ordre de construction <span class="lksub">(case «&nbsp;Choisir l’ordre&nbsp;», décochée au départ)</span></span></label>
+  <label class="opt" id="lkOL"><input type="checkbox" id="lkO"> <span>Les élèves peuvent choisir l’ordre de construction <span class="lksub">(case «&nbsp;Je choisis la démarche&nbsp;», décochée au départ)</span></span></label>
   <div class="lkrow"><button type="button" id="lkQr" class="lkqr" title="Essayer comme un élève"></button>
     <div class="lkside"><div id="lkUrl" class="lkurl"></div>
       <div class="lkb"><button type="button" id="lkCopy" class="sec">Copier le lien</button><button type="button" id="lkImg" class="sec">Copier le code QR</button><button type="button" id="lkPng" class="sec">Enregistrer le code QR</button><button type="button" id="lkTry" class="sec">Essayer comme un élève</button></div>
@@ -2098,7 +2132,7 @@ function handLine(c,A,B,R,q){const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)
 function drawCroquis(t){const b=croqBox();if(!b)return;const e=TL.els.find(q=>q.type==='croquis');if(!e||t<e.t0)return;const p=prog(e,t);
   const c=ctx,k=KK;c.save();c.globalAlpha=Math.min(1,p*4);
   c.fillStyle='rgba(255,255,255,0.96)';c.strokeStyle='#c3ccd8';c.lineWidth=1.2;rr(c,b.x,b.y,b.w,b.h,8*k);c.fill();c.stroke();
-  const tp=Math.max(11,b.w*0.055);c.font='bold '+tp+'px '+FONT;c.fillStyle='#6a7686';c.textAlign='left';c.textBaseline='top';c.fillText('Croquis',b.x+8*k,b.y+6*k);
+  const tp=Math.max(11,b.w*0.055);c.font='bold '+tp+'px '+FONT;c.fillStyle='#6a7686';c.textAlign='left';c.textBaseline='top';c.fillText('Croquis',b.x+8*k+(STU?Math.round(Math.max(22,tp*0.82*1.55))+tp*0.45:0),b.y+6*k);   // page élève : l'œil à gauche du titre
   // bouton « Modifier », juste à droite du titre (sa demande du 27.11.2026) : ouvre le croquis de la figure avec ses données
   {const tw=c.measureText('Croquis').width,fs=tp*0.82;c.font=fs+'px '+FONT;const lb='✎ Modifier',bw=c.measureText(lb).width+fs*1.1,bh=fs*1.55,bx=b.x+8*k+tw+tp*0.6,by=b.y+6*k+tp*0.5-bh/2;
     if(!SK.open&&!STU){c.fillStyle=TL.editHover?'#e3ecf7':'#f3f6fa';c.strokeStyle='#b8c4d3';c.lineWidth=1;rr(c,bx,by,bw,bh,bh*0.3);c.fill();c.stroke();
@@ -2110,6 +2144,14 @@ function drawCroquis(t){const b=croqBox();if(!b)return;const e=TL.els.find(q=>q.
     if(!sep){sep=true;c.strokeStyle='#dde3ea';c.lineWidth=1;c.beginPath();c.moveTo(b.x+8*k,y-b.lh*0.2);c.lineTo(b.x+b.w-8*k,y-b.lh*0.2);c.stroke();}
     for(const L of e.lines){let px=fl;while(px>9&&richW(c,L,px)>b.w-16*k)px-=0.5;richText(c,L,b.x+8*k,y+fl*0.6,px,COL.orange);y+=fl*1.35;}}
   c.restore();chDraw(ctx);}
+/* le bouton œil (cacher le croquis) est dans le coin en haut à droite du cadre (pgCroqUI) : un nom de sommet ne passe pas
+   dessous (28.11.2026, essai sur son téléphone : « C » caché) ; renvoie de combien descendre le dessin (au plus 30 %) */
+function croqEyeHit(S,cen,fp,b,tp,ah){const k=KK,bh=Math.round(Math.max(22,tp*0.82*1.55)),y1=b.y+6*k+tp*0.5+bh/2+3;let d=0;
+  // l'œil : en haut à droite du cadre ; page élève : en haut à gauche, avant le titre (pgCroqUI)
+  const x0=STU?b.x:b.x+b.w-8*k-bh-3,x1=STU?b.x+8*k+bh+3:b.x+b.w;
+  for(const P of S){const o=[P[0]-cen[0],P[1]-cen[1]],l=Math.hypot(o[0],o[1])||1,x=P[0]+o[0]/l*fp*0.95,y=P[1]+o[1]/l*fp*0.95;
+    if(x+fp*0.45>x0&&x-fp*0.45<x1&&y-fp*0.6<y1)d=Math.max(d,y1-(y-fp*0.6));}
+  return d;}
 function croquisT(c,b,tp,p,done){const k=KK;
   const sol=SOL,N=sol.N,sk=TL.sk;let P=sk.P.slice();
   if(sk.fake||!P[TL.G.x]){const c0=TL.G.c;P[TL.G.x]=PT(c0*0.42,c0*0.5);}P=skOrient(P,TL.ab);
@@ -2118,9 +2160,11 @@ function croquisT(c,b,tp,p,done){const k=KK;
   const jf=sol.D.type==='rectangle'||sol.D.type==='rectiso'?0.03:0.12;
   const Q=P.map(q=>add(q,PT((R()-0.5)*jf*size,(R()-0.5)*jf*size)));
   let x0=Math.min(...Q.map(q=>q.x)),x1=Math.max(...Q.map(q=>q.x)),y0=Math.min(...Q.map(q=>q.y)),y1=Math.max(...Q.map(q=>q.y));
-  const ax=b.x+b.w*0.2,aw=b.w*0.6,ay=b.y+tp+b.w*0.12,ah=b.w*0.72-tp-b.w*0.2;
-  const sc=Math.min(aw/(x1-x0||1),ah/(y1-y0||1));const M=q=>[ax+aw/2+(q.x-(x0+x1)/2)*sc,ay+ah/2-(q.y-(y0+y1)/2)*sc];
-  const S=Q.map(M);const cen=[(S[0][0]+S[1][0]+S[2][0])/3,(S[0][1]+S[1][1]+S[2][1])/3];TL.ck={S,n:3,cen,fp:Math.max(11,b.w*0.062)};
+  const ax=b.x+b.w*0.2,aw=b.w*0.6;let ay=b.y+tp+b.w*0.12,ah=b.w*0.72-tp-b.w*0.2;
+  const place=()=>{const sc=Math.min(aw/(x1-x0||1),ah/(y1-y0||1)),M=q=>[ax+aw/2+(q.x-(x0+x1)/2)*sc,ay+ah/2-(q.y-(y0+y1)/2)*sc];
+    const S=Q.map(M);return [S,[(S[0][0]+S[1][0]+S[2][0])/3,(S[0][1]+S[1][1]+S[2][1])/3]];};
+  let [S,cen]=place();{const ah0=ah;for(let it=0;it<5;it++){const dy=Math.min(croqEyeHit(S,cen,Math.max(11,b.w*0.062),b,tp,ah)+(it?1:0),ah-ah0*0.7);if(dy<=0.5)break;ay+=dy;ah-=dy;[S,cen]=place();}}
+  TL.ck={S,n:3,cen,fp:Math.max(11,b.w*0.062)};
   const lp=clamp(p/0.6,0,1);c.strokeStyle='#2c3a50';c.lineWidth=1.7*k;c.lineCap='round';
   for(let i=0;i<3;i++){const q=clamp(lp*3-i,0,1);if(q>0)handLine(c,S[i],S[(i+1)%3],R,q);}
   const la=clamp((p-0.55)/0.4,0,1);if(la>0){c.globalAlpha=la;const fp=Math.max(11,b.w*0.062);
@@ -2143,8 +2187,10 @@ function croquisQ(c,b,tp,p,done){const k=KK,sol=SOL,N=sol.N,sk=TL.sk;let P=skOri
   let ax=b.x+b.w*0.18,aw=b.w*0.64,ay=b.y+tp+b.w*0.1,ah=b.w*0.72-tp-b.w*0.17;
   if(sol.D.d.concat(sol.D.o).some(x=>x!=null)){ax+=aw*0.1;ay+=ah*0.1;aw*=0.8;ah*=0.8;}   /* place pour les cotes des diagonales */
   if(sol.D.d[0]!=null&&sol.D.d[1]!=null){const fp0=Math.max(11,b.w*0.058);ah-=fp0*1.5;aw-=fp0*1.2;}   /* deux cotes : en dessous et à droite, sans toucher les calculs */
-  const sc=Math.min(aw/(x1-x0||1),ah/(y1-y0||1));const M=q=>[ax+aw/2+(q.x-(x0+x1)/2)*sc,ay+ah/2-(q.y-(y0+y1)/2)*sc];
-  const S=Q.map(M);const cen=[0,1,2,3].reduce((a,i)=>[a[0]+S[i][0]/4,a[1]+S[i][1]/4],[0,0]);TL.ck={S,n:4,cen,fp:Math.max(11,b.w*0.058),diag:sk.diag};
+  const place=()=>{const sc=Math.min(aw/(x1-x0||1),ah/(y1-y0||1)),M=q=>[ax+aw/2+(q.x-(x0+x1)/2)*sc,ay+ah/2-(q.y-(y0+y1)/2)*sc];
+    const S=Q.map(M);return [S,[0,1,2,3].reduce((a,i)=>[a[0]+S[i][0]/4,a[1]+S[i][1]/4],[0,0])];};
+  let [S,cen]=place();{const ah0=ah;for(let it=0;it<5;it++){const dy=Math.min(croqEyeHit(S.slice(0,4),cen,Math.max(11,b.w*0.058),b,tp,ah)+(it?1:0),ah-ah0*0.7);if(dy<=0.5)break;ay+=dy;ah-=dy;[S,cen]=place();}}
+  TL.ck={S,n:4,cen,fp:Math.max(11,b.w*0.058),diag:sk.diag};
   const lp=clamp(p/0.6,0,1);c.strokeStyle='#2c3a50';c.lineWidth=1.7*k;c.lineCap='round';
   for(let i=0;i<4;i++){const q=clamp(lp*4-i,0,1);if(q>0)handLine(c,S[i],S[(i+1)%4],R,q);}
   const la=clamp((p-0.55)/0.4,0,1);if(la<=0)return;c.globalAlpha=la;
@@ -2165,6 +2211,9 @@ function croquisQ(c,b,tp,p,done){const k=KK,sol=SOL,N=sol.N,sk=TL.sk;let P=skOri
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
   c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();}
 function render(){frFitBar();
+  // page élève : le bouton « Recentrer » n'apparaît qu'après un zoom ou un déplacement (avant de mesurer la barre de lecture)
+  if(STU){const z=user.z!==1||user.dx!==0||user.dy!==0;if(document.body.classList.contains('zoomed')!==z)document.body.classList.toggle('zoomed',z);}
+  stuFitCtrl();
   const w=cv.clientWidth,h=cv.clientHeight;dpr=window.devicePixelRatio||1;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   CW=w;CH=h;KK=clamp(Math.min(w,h*1.6)/1000,0.62,2.4);if(SK.open)skDock();
@@ -2174,9 +2223,7 @@ function render(){frFitBar();
       if(f.type==='pulse'){const u=(T-f.t0)/(f.t1-f.t0),[x,y]=W2S(V,f.p);ctx.strokeStyle='rgba(194,91,0,'+(1-u)+')';ctx.lineWidth=3*KK;ctx.beginPath();ctx.arc(x,y,(8+30*u)*KK,0,7);ctx.stroke();}}
     TL.editBtn=null;if(!FREE.blank)drawCroquis(T);}
   else if(MSG){const sr=skRight();ctx.fillStyle='#6a7686';ctx.font=Math.max(15,22*KK)+'px '+FONT;ctx.textAlign='center';ctx.fillText('Pas de construction : voir le message.',(CW+sr)/2,CH/2);}
-  frLayer(ctx,'top');pgCroqUI();
-  // page élève : le bouton « Recentrer » n'apparaît qu'après un zoom ou un déplacement
-  if(STU){const z=user.z!==1||user.dx!==0||user.dy!==0;if(document.body.classList.contains('zoomed')!==z)document.body.classList.toggle('zoomed',z);}}
+  frLayer(ctx,'top');pgCroqUI();}
 
 /* ---------------------------------------------------------------- lecteur */
 function stepAt(t){if(!TL)return 0;const S=TL.steps;for(let i=S.length-1;i>=0;i--)if(t>=S[i].t0-1e-6)return i;return 0;}
@@ -2493,8 +2540,16 @@ function init(){
   $('kw').value=start;const r=fromText();if(!r.err.length)construct(r.D,false);else{MSG=r.err[0];ui();render();}
   if(STU)stuTitle(r);
 }
+/* page élève : barre de progression seule sur sa ligne quand il ne lui reste presque plus de place (mesuré quand la taille de
+   l'écran ou une classe de la page change) */
+let stuCtrlK='';
+function stuFitCtrl(){if(!STU)return;const B=document.body.classList,k=innerWidth+'x'+innerHeight+' '+document.body.className.replace(/\bctrl2\b/,'');
+  if(k===stuCtrlK)return;stuCtrlK=k;B.remove('ctrl2');if($('prog').getBoundingClientRect().width<4*skRem())B.add('ctrl2');}
 /* page élève : classes de la page (le CSS cache le reste), volet des étapes fermé, titre */
 function stuInit(){const B=document.body.classList;B.add('stu','nopanel');if(STU.o.includes('o'))B.add('stuo');
+  // « Choisir l'ordre » s'appelle « Je choisis la démarche » pour les élèves (sa demande du 28.11.2026)
+  {const L=$('tgChoose');L.querySelector('.lg').textContent=L.querySelector('.sm').textContent='Je choisis la démarche';
+    L.title='La construction s’arrête là où tu peux choisir : clique alors sur le croquis (O)';}
   $('bPanel').querySelector('span').textContent='Étapes';pgPanelUI();}
 function stuTitle(r){let t=STU.t;if(!t)t=!r.err.length&&r.D?figTitle(r.D):'Construction';
   document.querySelector('header h1').textContent=t;document.title=t;
@@ -3680,7 +3735,8 @@ function pgCroqUI(){const x=$('bCroqX'),sh=$('bCroqS');if(!x)return;
   const e=TL&&!FREE.blank&&TL.els.find(q=>q.type==='croquis'),b=e?croqBox():null,vis=!!(b&&prog(e,T)>0);
   if(x.hidden===vis)x.hidden=!vis;
   if(vis){const tp=Math.max(11,b.w*0.055),bh=Math.round(Math.max(22,tp*0.82*1.55));x.style.width=x.style.height=bh+'px';
-    x.style.left=Math.round(b.x+b.w-8*KK-bh)+'px';x.style.top=Math.round(b.y+6*KK+tp*0.5-bh/2)+'px';}
+    // page élève : l'œil en haut à gauche du cadre (sa demande du 28.11.2026), ailleurs en haut à droite
+    x.style.left=Math.round(STU?b.x+8*KK:b.x+b.w-8*KK-bh)+'px';x.style.top=Math.round(b.y+6*KK+tp*0.5-bh/2)+'px';}
   const s2=!!(TL&&!FREE.blank&&!SET.croquis&&TL.sk);if(sh.hidden===s2)sh.hidden=!s2;}
 function pgInit(){$('bCroqX').onclick=()=>pgCroq(false);$('bCroqS').onclick=()=>pgCroq(true);pgPanelUI();
   $('prog').addEventListener('pointerdown',frUnblank,true);
