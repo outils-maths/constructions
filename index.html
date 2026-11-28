@@ -413,7 +413,7 @@ body.stu #bOpen,body.stu #bSave,body.stu #bPdf,body.stu #bPdfs,body.stu #bGuide,
   <section><h3>Tracer et annoter</h3>
     <ul><li><b>Crayon contre un bord</b> d’instrument : trait droit. <b>En travers du bord</b> : petite marque au degré (rapporteur) ou au mm (règle). Un clic : un point.</li>
     <li><b>Capture</b> : les traits touchés sont pris en entier ; ses coins agrandissent ou réduisent.</li>
-    <li><b>Règle</b> : la poignée ⟷ au bout l’allonge ou la raccourcit. <b>Compas</b> : la pointe le déplace, la mine l’écarte, la poignée du haut trace l’arc. <b>Équerre-rapporteur</b> : son coin se colle à un point ; elle glisse le long de la règle (parallèles).</li>
+    <li><b>Règle</b> : la poignée ⟷ au bout l’allonge ou la raccourcit. <b>Compas</b> : la pointe le déplace, la mine l’écarte, la poignée ↻ le tourne sans tracer, la poignée du haut trace l’arc. <b>Équerre-rapporteur</b> : son coin se colle à un point ; elle glisse le long de la règle (parallèles).</li>
     <li><b>Segment</b> : deux clics, la règle se pose et le crayon trace.</li>
     <li>« Effacer tous les traits » (gomme) laisse les constructions et les PDF.</li>
     <li><b>Stylet</b> : dès qu’il a servi, le doigt ne trace plus (il tient les instruments, déplace la feuille).</li></ul></section>
@@ -1923,6 +1923,9 @@ const $=id=>document.getElementById(id);
 const COL={navy:'#1b2a41',blue:'#1f5fa8',orange:'#c25b00',green:'#2e7d32',red:'#c0392b',paper:'#fdfcf8',grid:'#eff2f5',grid2:'#e4eaf0'};   // quadrillage plus pâle (sa demande du 28.11.2026 : « un peu plus transparent » ; avant #e6ecf3 et #d4deea)
 const FONT='Arial, Helvetica, "Liberation Sans", sans-serif';
 const SETK='constructions-reglages-v1';
+// vitesse de lecture : « Lent », « Normal », « Rapide » × PLAY_RATE (sa demande du 28.11.2026 : « réduis de 20 % la vitesse
+// des animations à toutes les vitesses ») ; les valeurs du menu restent (réglages enregistrés)
+const PLAY_RATE=0.8;
 const S0={speed:1,pause:true,croquis:true,grid:true,codes:true,keep:true,choose:false,loop:false};
 /* page élève (étape 4, 28.11.2026) : ouverte par un lien « #e&… » (linkParse) ; ses choix du QCM : le titre donné par
    l'enseignant, la lecture (bouton, barre, ◀ ▶, « Pause à chaque étape », vitesse), le texte de l'étape, la liste des étapes
@@ -2349,7 +2352,7 @@ function next(){if(!TL)return;const S=TL.steps;let i=stepAt(T+1e-4);if(T>S[i].t0
 function prev(){if(!TL)return;let i=stepAt(T-1e-4);if(T-TL.steps[i].t0<0.5*SET.speed&&i>0)i--;playStep(i);}
 function toStart(){T=0;playing=false;CHO.pend=null;oPopHide();chSyncAns();render();ui();}
 function toEnd(){if(!TL)return;T=TL.end;playing=false;CHO.pend=null;oPopHide();chSyncAns();render();ui();}
-function loop(ts){if(!playing)return;if(!TL){playing=false;ui();return;}if(!last)last=ts;const dt=Math.min(0.1,(ts-last)/1000);last=ts;T+=dt*SET.speed;
+function loop(ts){if(!playing)return;if(!TL){playing=false;ui();return;}if(!last)last=ts;const dt=Math.min(0.1,(ts-last)/1000);last=ts;T+=dt*SET.speed*PLAY_RATE;
   if(stopAt!==null&&T>=stopAt){T=stopAt;playing=false;}if(T>=TL.end){T=TL.end;playing=false;if(SET.loop)loopSchedule();}
   chCheck();render();ui();if(playing)requestAnimationFrame(loop);}
 /* « En boucle » (sa demande du 27.11.2026) : à la fin, la figure finie reste un moment, puis la construction recommence */
@@ -2550,7 +2553,7 @@ function consKick(){if(!CRAF&&CONS.some(o=>o.run&&o.run.play)){CLAST=0;CRAF=requ
 function consTick(ts){CRAF=0;const dt=CLAST?Math.min(0.1,(ts-CLAST)/1000):0;CLAST=ts;let any=false;
   for(const o of CONS){const r=o.run;if(!r||!r.play)continue;any=true;
     if(r.hold!=null){r.hold-=dt;if(r.hold<=0){r.hold=null;r.t=0;}continue;}
-    r.t+=dt*SET.speed;if(r.stop!=null&&r.t>=r.stop){r.t=r.stop;r.play=false;continue;}
+    r.t+=dt*SET.speed*PLAY_RATE;if(r.stop!=null&&r.t>=r.stop){r.t=r.stop;r.play=false;continue;}
     if(r.t>=o.TL.end){r.t=o.TL.end;if(r.loop)r.hold=Math.max(0.9,2.4/SET.speed);else o.run=null;}}
   if(any){if(!playing)render();CRAF=requestAnimationFrame(consTick);}else CLAST=0;}
 // la construction reprise dépasse de l'écran : la vue se déplace (même échelle) pour la montrer en entier
@@ -3263,11 +3266,15 @@ const frGrip=()=>{const I=FREE.inst.ruler;return frG(I.o,I.a,I.L+1.05,-1.5);};  
 function frHandle(nm){const I=FREE.inst[nm];
   if(nm==='ruler')return {h:frG(I.o,I.a,I.L/2,-1.95),piv:I.o};
   if(nm==='prot'){const K=frProtPiv(),h=frG(I.c,I.a,0,8/3);return K?{h,piv:K,corner:true}:{h,piv:I.c};}
+  // compas (sa réponse du 28.11.2026 : le tourner sans tracer) : entre les branches, aux 0,6 de la hauteur (sa demande du
+  // même jour : « monte-le un peu vers le sommet » ; avant : 0,45), 30 % plus petit que les autres (FR_HK) ; il tourne
+  // autour de l'aiguille, sans tracer (la poignée striée du haut, elle, trace l'arc)
+  if(nm==='compass'){const C=frComp();return {h:add(C.m,mul(sub(C.H,C.m),0.6)),piv:I.n,k:FR_HK};}
   return null;}
 /* compas : branches assez longues pour n'importe quel écartement */
 const frCL=r=>0.5*Math.max(1,r)+2.8;
 function frComp(){const I=FREE.inst.compass,L=frCL(I.r),M=add(I.n,mul(dir(I.a),I.r)),m=midp(I.n,M),h=Math.sqrt(Math.max(L*L-I.r*I.r/4,0.36));
-  const H=add(m,mul(dir(I.a+90),h*I.s)),up=unit(sub(H,m)),E=add(H,mul(up,1.5));return {n:I.n,M,H,E,L};}
+  const H=add(m,mul(dir(I.a+90),h*I.s)),up=unit(sub(H,m)),E=add(H,mul(up,1.5)),mS=add(M,mul(unit(sub(H,M)),1.05)),nS=add(I.n,mul(unit(sub(H,I.n)),0.5));return {n:I.n,M,H,E,L,mS,nS,m};}
 /* tête du compas vers le haut de l'écran (à la fin d'un geste, jamais pendant) */
 function frCompSide(){const I=FREE.inst.compass;if(dir(I.a+90).y*I.s<-0.3)I.s=-I.s;}
 function frBox(nm){let ps;if(nm==='compass'){const C=frComp();ps=[C.n,C.M,C.H,C.E];}else{ps=[];for(const e of frEdges(nm))ps.push(e.A,e.B);}
@@ -3278,8 +3285,14 @@ function frRaise(nm){const o=FREE.order;o.splice(o.indexOf(nm),1);o.push(nm);}
 function frHit(P,px,edge){const tol=px/FREE.V.S;
   for(const nm of [...FREE.order].reverse()){const I=FREE.inst[nm];if(!I.on)continue;
     if(nm==='compass'){const C=frComp();
-      if(dist(P,C.M)<tol*1.15)return {k:'cmine',nm};
-      if(dist(P,C.n)<tol*1.15)return {k:'cneedle',nm};
+      // mine : la pointe du crayon, et aussi tout le porte-mine gris foncé (sa demande du 28.11.2026 : « augmente un peu la
+      // taille de l'endroit qu'on peut prendre ») ; la pointe la plus proche gagne quand la mine et l'aiguille se touchent
+      // aiguille : la pointe, un peu plus large qu'avant, et sa partie noire (sa demande du même jour)
+      const dM=dist(P,C.M),dN=dist(P,C.n);
+      if(dM<tol*1.3||dN<tol*1.4)return {k:dM<=dN?'cmine':'cneedle',nm};
+      const sM=frSegD(P,C.M,C.mS),sN=frSegD(P,C.n,C.nS),wM=Math.max(0.3,tol*0.8),wN=Math.max(0.3,tol*0.8);
+      if(sM<wM||sN<wN)return {k:sM-wM<=sN-wN?'cmine':'cneedle',nm};
+      {const hd=frHandle(nm);if(dist(P,hd.h)<Math.max(0.55,tol*1.1)*FR_HK)return {k:'handle',nm};}
       if(frSegD(P,C.H,C.E)<Math.max(0.4,tol))return {k:'cknob',nm};
       if(frSegD(P,C.H,C.n)<Math.max(0.3,tol*0.8)||frSegD(P,C.H,C.M)<Math.max(0.3,tol*0.8))return {k:'cbody',nm};
       continue;}
@@ -3375,7 +3388,7 @@ function frSnapPose(nm,P){if(!SET.fr.mag)return;const tol=frTol();FREE.snapShow=
 /* tourner autour du pivot (0 de la règle ; centre ou coin de l'angle droit de l'équerre-rapporteur) : un bord qui passe par
    le pivot passe par un point, le long d'un trait qui passe par le pivot, ou droit. offs : directions de ces bords (a + o) */
 function frRotSnap(nm,aRaw,piv,corner){if(!SET.fr.mag)return aRaw;const tol=frTol(),I=FREE.inst[nm],g=frGeo();
-  const offs=nm==='ruler'?[0]:corner?[-45,-135]:[0,180],far=nm==='ruler'?I.L+0.6:corner?EQR_SIDE:8;
+  const offs=nm==='ruler'||nm==='compass'?[0]:corner?[-45,-135]:[0,180],far=nm==='ruler'?I.L+0.6:nm==='compass'?Math.max(8,I.r+0.6):corner?EQR_SIDE:8;
   let best=null,bd=Infinity;FREE.snapShow=null;
   const tryA=(a,w,q)=>{a=near(a,aRaw);const d=Math.abs(a-aRaw);if(d<w&&d<bd){bd=d;best=a;FREE.snapShow=q||null;}};
   for(const q of g.P){const dd=dist(q,piv);if(dd<0.5||dd>far)continue;const w=Math.max(0.25,tol/dd/RAD);for(const o of offs)tryA(angOf(sub(q,piv))-o,w,q);}
@@ -3498,7 +3511,8 @@ function frDrawStrokes(c,V){c.save();c.lineCap='round';c.lineJoin='round';
   c.globalCompositeOperation='source-over';c.globalAlpha=1;
   for(const s of FREE.strokes)if(!s.hl){frPath(c,V,s);c.strokeStyle=s.col;c.lineWidth=s.t==='pt'?Math.max(frLW(s,V)*2.4,4.5*clamp(KK,0.8,1.6)):frLW(s,V);c.stroke();}
   c.restore();}
-function frDrawHandle(c,V,p,hot){const [x,y]=frW2S(V,p),r=Math.max(11,13*KK);c.save();
+const FR_HK=0.7;   // poignée ↻ du compas : 30 % plus petite
+function frDrawHandle(c,V,p,hot,sc){const [x,y]=frW2S(V,p),r=Math.max(11,13*KK)*(sc||1);c.save();
   c.fillStyle=hot?'#fff3e6':'rgba(255,255,255,0.92)';c.strokeStyle=hot?COL.orange:COL.blue;c.lineWidth=Math.max(1.6,2*KK);
   c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
   const rr2=r*0.52;c.beginPath();c.arc(x,y,rr2,-0.35*Math.PI,1.35*Math.PI);c.stroke();
@@ -3522,8 +3536,8 @@ function frLayer(c,which){const V=FREE.V=frView();if(which==='strokes'){frDrawSt
   for(const nm of FREE.order){const I=FREE.inst[nm];if(!I.on)continue;
     if(nm==='ruler'){drawRuler(c,V,{o:I.o,a:I.a,L:I.L},1);frDrawGrip(c,V,frGrip(),I.a,(hov&&hov.nm===nm&&hov.k==='rlen')||[...FREE.gs.values()].some(g=>g.k==='rlen'));}
     else if(nm==='prot')drawProt(c,V,{c:I.c,a:I.a,hl:0,ring:0},1);else drawCompass(c,V,{n:I.n,a:I.a,r:I.r,s:I.s,lift:0},1,frCL(I.r));
-    if(nm!=='compass')frDrawHandle(c,V,frHandle(nm).h,(hov&&hov.nm===nm&&hov.k==='handle')||[...FREE.gs.values()].some(g=>g.k==='rot'&&g.nm===nm));
-    else if(hov&&hov.nm==='compass'){const C=frComp();if(hov.k==='cmine')frRing(c,V,C.M,COL.orange,11);else if(hov.k==='cneedle')frRing(c,V,C.n,COL.orange,11);
+    {const hd=frHandle(nm);frDrawHandle(c,V,hd.h,(hov&&hov.nm===nm&&hov.k==='handle')||[...FREE.gs.values()].some(g=>g.k==='rot'&&g.nm===nm),hd.k);}
+    if(nm==='compass'&&hov&&hov.nm==='compass'){const C=frComp();if(hov.k==='cmine')frRing(c,V,C.M,COL.orange,11);else if(hov.k==='cneedle')frRing(c,V,C.n,COL.orange,11);
       else if(hov.k==='cknob')frRing(c,V,midp(C.H,C.E),COL.orange,16);}}
   if(hov&&hov.k==='edge'&&!FREE.gs.size){const e=frEdges(hov.nm).find(q=>q.key===hov.e.key);if(e){const A=frW2S(V,e.A),B=frW2S(V,e.B);c.save();c.strokeStyle='rgba(194,91,0,0.75)';c.lineWidth=Math.max(3,3.5*KK);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke();c.restore();}}
   // raccourci « Segment » : segment en cours
@@ -3588,7 +3602,7 @@ function frDown(e){if(STU)return false;   // page élève : pas de tracé, les g
     else if(h.k==='handle'){const hd=frHandle(h.nm);g={k:'rot',typ,nm:h.nm,piv:hd.piv,corner:!!hd.corner,pose0:frPose(h.nm),th:angOf(sub(P,hd.piv)),acc:0,a0:I.a};}
     else if(h.k==='edge'){const st=Object.assign({t:'seg',a:null,b:null,iv:[[0,1]],live:true},frStyle(tool==='hl'));const p0=frEdgeP(h.e,P);st.a=p0;st.b=p0;
       const redo=frPush();FREE.strokes.push(st);g={k:'edge',typ,nm:h.nm,key:h.e.key,e:h.e,st,redo,P0:P,quiet,x0:x,y0:y,mode:null};}
-    else if(h.k==='cmine')g={k:'cmine',typ};
+    else if(h.k==='cmine')g={k:'cmine',typ,off:sub(frComp().M,P)};   // pris sur le porte-mine : la pointe garde son écart au pointeur
     else if(h.k==='cknob'){const C=I.n;g={k:'cknob',typ,c:C,th:angOf(sub(P,C)),a0:I.a,acc:0,mn:0,mx:0,st:null};}
     else g={k:'move',typ,nm:h.nm,P0:P,pose0:frPose(h.nm),x0:x,y0:y,moved:false,click:!fingerOnly&&!quiet&&tool==='pen'&&h.nm!=='compass'};
     own(g);frHint();return true;}
@@ -3670,8 +3684,8 @@ function frMove(e){const id=e.pointerId,[x,y]=frPos(e);const p=FREE.ptr.get(id);
   else if(g.k==='selscale')frSelScale(g,P,x,y);
   else if(g.k==='skf'){g.moved=true;SKFR.dx=g.dx0+x-g.x0;SKFR.dy=g.dy0+y-g.y0;}
   else if(g.k==='pan'){if(!g.moved){if(Math.hypot(x-g.x0,y-g.y0)<3)return;g.moved=true;}user.dx+=x-g.lx;user.dy+=y-g.ly;g.lx=x;g.ly=y;}
-  else if(g.k==='cmine'){const I=FREE.inst.compass;let M=frSnapAny(P,tol);FREE.snapShow=M;
-    if(!M){M=P;if(SET.fr.mag){const r=Math.max(0.1,Math.round(dist(I.n,P)*10)/10);M=add(I.n,mul(unit(sub(P,I.n)),r));}}
+  else if(g.k==='cmine'){const I=FREE.inst.compass,Q=g.off?add(P,g.off):P;let M=frSnapAny(Q,tol);FREE.snapShow=M;
+    if(!M){M=Q;if(SET.fr.mag){const r=Math.max(0.1,Math.round(dist(I.n,Q)*10)/10);M=add(I.n,mul(unit(sub(Q,I.n)),r));}}
     I.r=Math.max(0.05,dist(I.n,M));if(dist(I.n,M)>1e-6)I.a=angOf(sub(M,I.n));FREE.bub={x,y,txt:fr(I.r,2)+NB+'cm'};}
   else if(g.k==='cknob'){const I=FREE.inst.compass,th=near(angOf(sub(P,g.c)),g.th);if(dist(P,g.c)*V.S<4)return;g.acc+=th-g.th;g.th=th;I.a=g.a0+g.acc;
     g.mn=Math.min(g.mn,g.acc);g.mx=Math.max(g.mx,g.acc);
@@ -3690,7 +3704,7 @@ function frUp(e,cancel){const id=e.pointerId;FREE.ptr.delete(id);if(FREE.lock.de
   else if(g.k==='free'){if(!g.moved){FREE.strokes.splice(FREE.strokes.indexOf(g.st),1);if(g.mark){frMark(g.st.pts[0]);frDone();}else{FREE.strokes=FREE.hist.pop();FREE.redo=g.redo;}}
     else frDone();}
   else if(g.k==='erase'){if(!g.ch){FREE.hist.pop();FREE.redo=g.redo;}else FREE.dirty=true;frBtns();}
-  else if(g.k==='cmine'){frCompSide();}
+  else if(g.k==='cmine'||(g.k==='rot'&&g.nm==='compass')){frCompSide();}
   else if(g.k==='cknob'){if(g.st)frDone();frCompSide();}
   else if(g.k==='segd'){if(g.moved){const sc=FREE.sc;frSegFinish(sc.A,frSegB(P));sc.A=null;sc.B=null;}}
   else if(g.k==='selrect'){if(Math.hypot(x-g.x0,y-g.y0)<(g.typ==='touch'?10:5)){const t=frTol(),R=[P.x-t,P.y-t,P.x+t,P.y+t];const hit=[...FREE.strokes].reverse().find(s=>frTouchRect(s,R));
