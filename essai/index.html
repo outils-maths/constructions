@@ -3534,6 +3534,7 @@ function frCroqBox(){return TL&&!FREE.blank?croqBox():null;}
 function frLayer(c,which){const V=FREE.V=frView();if(which==='strokes'){frDrawStrokes(c,V);pdfFrame(c,V);return;}   // cadre du PDF choisi : sous le croquis
   const hov=FREE.hov;
   for(const nm of FREE.order){const I=FREE.inst[nm];if(!I.on)continue;
+    if(nm==='ruler'&&I.fade!=null){drawRuler(c,V,{o:I.o,a:I.a,L:I.L},I.fade);continue;}
     if(nm==='ruler'){drawRuler(c,V,{o:I.o,a:I.a,L:I.L},1);frDrawGrip(c,V,frGrip(),I.a,(hov&&hov.nm===nm&&hov.k==='rlen')||[...FREE.gs.values()].some(g=>g.k==='rlen'));}
     else if(nm==='prot')drawProt(c,V,{c:I.c,a:I.a,hl:0,ring:0},1);else drawCompass(c,V,{n:I.n,a:I.a,r:I.r,s:I.s,lift:0},1,frCL(I.r));
     {const hd=frHandle(nm);frDrawHandle(c,V,hd.h,(hov&&hov.nm===nm&&hov.k==='handle')||[...FREE.gs.values()].some(g=>g.k==='rot'&&g.nm===nm),hd.k);}
@@ -3742,17 +3743,24 @@ function frShortDown(id,typ,P,x,y){const tol=frTol(),sc=FREE.sc||(FREE.sc={k:'se
   if(!sc.A){sc.A=frSnapAny(P,tol)||P;sc.B=null;FREE.gs.set(id,{k:'segd',typ,x0:x,y0:y,moved:false});}
   else{const B=frSegB(P);const A=sc.A;sc.A=null;sc.B=null;frSegFinish(A,B);}
   frHint();frReq();}
-/* la règle se pose (0 sur le 1er point), puis le crayon trace le segment */
-function frSegFinish(A,B){if(dist(A,B)<0.05)return;const R=FREE.inst.ruler,ang=angOf(sub(B,A));
+/* la règle se pose (0 sur le 1er point), puis le crayon trace le segment ; ensuite la règle s'en va (sa demande du
+   28.11.2026 : « tu fais apparaître la règle, mais il faut enlever la règle après ») : elle s'efface si elle n'était pas
+   sortie, sinon elle revient à sa place (et à sa longueur) */
+function frSegFinish(A,B){if(dist(A,B)<0.05)return;const R=FREE.inst.ruler,ang=angOf(sub(B,A)),prev={on:R.on,o:R.o,a:R.a,L:R.L};
   if(dist(A,B)>R.L-0.1)R.L=Math.min(FR_RLMAX,Math.ceil(dist(A,B)+1));
   const from=R.on?{o:R.o,a:R.a}:{o:add(A,mul(dir(ang-90),4)),a:ang};const to={o:A,a:near(ang,from.a)};R.on=true;R.set=true;frRaise('ruler');frBtns();
   const redo=frPush();const st=Object.assign({t:'seg',a:A,b:A,iv:[[0,1]],live:true},frStyle(false));FREE.strokes.push(st);
-  const L=dist(A,B);FREE.anim={t0:performance.now(),d1:0.5,d2:0.3+0.04*L,from,to,A,B,st,redo,lean:angOf(add(mul(dir(ang+90),0.8),mul(dir(ang),-0.6))),tip:null};
+  const L=dist(A,B);FREE.anim={t0:performance.now(),d1:0.5,d2:0.3+0.04*L,d3:0.3,prev,from,to,A,B,st,redo,lean:angOf(add(mul(dir(ang+90),0.8),mul(dir(ang),-0.6))),tip:null};
   requestAnimationFrame(frTick);}
 function frTick(){const F=FREE.anim;if(!F)return;const t=(performance.now()-F.t0)/1000,R=FREE.inst.ruler;
   const u=EASE.io(clamp(t/F.d1,0,1));R.o=lerpP(F.from.o,F.to.o,u);R.a=lerp(F.from.a,F.to.a,u);
   const v=clamp((t-F.d1)/F.d2,0,1);F.st.b=lerpP(F.A,F.B,EASE.io(v));F.tip=v>0&&v<1?F.st.b:null;
-  if(t>=F.d1+F.d2+0.1){F.st.b=F.B;FREE.anim=null;frDone();frHint();render();return;}render();requestAnimationFrame(frTick);}
+  // la règle s'en va : retour à sa place, ou effacée
+  const t3=F.d1+F.d2+0.1,w=EASE.io(clamp((t-t3)/F.d3,0,1));
+  if(t>t3){if(F.prev.on){R.o=lerpP(F.to.o,F.prev.o,w);R.a=lerp(F.to.a,near(F.prev.a,F.to.a),w);}else R.fade=1-w;}
+  if(t>=t3+F.d3){F.st.b=F.B;R.fade=null;if(F.prev.on){R.o=F.prev.o;R.a=F.prev.a;}else R.on=false;R.L=F.prev.L;
+    FREE.anim=null;frBtns();frDone();frHint();render();return;}
+  render();requestAnimationFrame(frTick);}
 
 /* ---------------------------------------------------------------- barre d'outils */
 const FR_IC={
